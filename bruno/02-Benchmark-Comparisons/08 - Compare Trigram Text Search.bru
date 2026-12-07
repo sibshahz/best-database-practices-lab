@@ -1,0 +1,28 @@
+meta {
+  name: 08. Compare Trigram Text Search
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/benchmarks/fuzzy_trigram/run?variant=both
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Benchmark Comparison & Speedup", function() {
+    const data = res.getBody();
+    expect(data.speedup).to.be.an('object');
+    console.log("=================================================");
+    console.log(`⚡ [BENCHMARK] ${data.title}`);
+    console.log(`⏱️ Unoptimized (LIKE '%...%'):   ${data.unoptimized.execution_time_ms} ms`);
+    console.log(`⚡ Optimized (pg_trgm GIN):      ${data.optimized.execution_time_ms} ms`);
+    console.log(`🚀 SPEEDUP:                      ${data.speedup.multiplier} (${data.speedup.percent_faster})`);
+    console.log("=================================================");
+  });
+}

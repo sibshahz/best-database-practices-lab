@@ -1,0 +1,24 @@
+meta {
+  name: 06. Covering Index - FAST (Index-Only Scan)
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/api/queries/covering-index/fast
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Query Execution Time & Scan Type", function() {
+    const data = res.getBody();
+    console.log("⚡ Execution Time (ms):", data.execution_time_ms);
+    console.log("🔍 Scan Type:", data.scan_types.join(", "));
+    console.log("💡 Takeaway: Pure Index-Only Scan with INCLUDE clause — Zero Heap Touches!");
+  });
+}

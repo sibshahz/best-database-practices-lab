@@ -1,0 +1,791 @@
+{
+  "info": {
+    "_postman_id": "ddia-lecture-api-collection",
+    "name": "DDIA Lecture API - Database Benchmarks & Query Optimization",
+    "description": "API collection for university DBMS guest lecture on Designing Data-Intensive Applications. Benchmark 1,000,000+ rows in PostgreSQL across 10 real-world query optimization scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - System & Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Database Stats & Cache Hit Ratio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reset All Demo Indexes",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/indexes/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "indexes",
+                "reset"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Drop Demo Indexes",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/indexes/drop",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "indexes",
+                "drop"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Named Queries (Slow vs Fast)",
+      "item": [
+        {
+          "name": "01. Exact Match Lookup (1M Rows) - SLOW",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/exact-lookup/slow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "exact-lookup",
+                "slow"
+              ]
+            }
+          }
+        },
+        {
+          "name": "01. Exact Match Lookup (1M Rows) - FAST",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/exact-lookup/fast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "exact-lookup",
+                "fast"
+              ]
+            }
+          }
+        },
+        {
+          "name": "02. Multi-Column Filtering & Sort - SLOW",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/composite-sort/slow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "composite-sort",
+                "slow"
+              ]
+            }
+          }
+        },
+        {
+          "name": "02. Multi-Column Filtering & Sort - FAST",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/composite-sort/fast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "composite-sort",
+                "fast"
+              ]
+            }
+          }
+        },
+        {
+          "name": "03. Deep Pagination Trap (OFFSET vs Keyset) - SLOW",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/pagination/slow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "pagination",
+                "slow"
+              ]
+            }
+          }
+        },
+        {
+          "name": "03. Deep Pagination Trap (OFFSET vs Keyset) - FAST",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/pagination/fast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "pagination",
+                "fast"
+              ]
+            }
+          }
+        },
+        {
+          "name": "04. N+1 Query Disaster (101 Roundtrips vs JSON Join) - SLOW",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/n-plus-one/slow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "n-plus-one",
+                "slow"
+              ]
+            }
+          }
+        },
+        {
+          "name": "04. N+1 Query Disaster (101 Roundtrips vs JSON Join) - FAST",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/n-plus-one/fast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "n-plus-one",
+                "fast"
+              ]
+            }
+          }
+        },
+        {
+          "name": "05. Foreign Key Joins (Unindexed vs Indexed) - SLOW",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/foreign-key/slow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "foreign-key",
+                "slow"
+              ]
+            }
+          }
+        },
+        {
+          "name": "05. Foreign Key Joins (Unindexed vs Indexed) - FAST",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/foreign-key/fast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "foreign-key",
+                "fast"
+              ]
+            }
+          }
+        },
+        {
+          "name": "06. Covering Index (Heap Fetch vs Index-Only Scan) - SLOW",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/covering-index/slow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "covering-index",
+                "slow"
+              ]
+            }
+          }
+        },
+        {
+          "name": "06. Covering Index (Heap Fetch vs Index-Only Scan) - FAST",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/covering-index/fast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "covering-index",
+                "fast"
+              ]
+            }
+          }
+        },
+        {
+          "name": "07. Document JSONB (String Parse vs GIN Inverted) - SLOW",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/jsonb/slow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "jsonb",
+                "slow"
+              ]
+            }
+          }
+        },
+        {
+          "name": "07. Document JSONB (String Parse vs GIN Inverted) - FAST",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/jsonb/fast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "jsonb",
+                "fast"
+              ]
+            }
+          }
+        },
+        {
+          "name": "08. Fuzzy Search (LIKE wildcard vs Trigram GIN) - SLOW",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/fuzzy-search/slow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "fuzzy-search",
+                "slow"
+              ]
+            }
+          }
+        },
+        {
+          "name": "08. Fuzzy Search (LIKE wildcard vs Trigram GIN) - FAST",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/fuzzy-search/fast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "fuzzy-search",
+                "fast"
+              ]
+            }
+          }
+        },
+        {
+          "name": "09. Horizontal Scaling (Monolithic vs Partition Pruning) - SLOW",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/partitioning/slow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "partitioning",
+                "slow"
+              ]
+            }
+          }
+        },
+        {
+          "name": "09. Horizontal Scaling (Monolithic vs Partition Pruning) - FAST",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/partitioning/fast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "partitioning",
+                "fast"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10. Write Scalability (250 Autocommits vs 1 Batch) - SLOW",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/batch-insert/slow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "batch-insert",
+                "slow"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10. Write Scalability (250 Autocommits vs 1 Batch) - FAST",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/queries/batch-insert/fast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "queries",
+                "batch-insert",
+                "fast"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Benchmark Comparisons (Speedup Multipliers)",
+      "item": [
+        {
+          "name": "Compare: 01. Exact Match Lookup (1M Rows)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/benchmarks/exact_lookup/run?variant=both",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "benchmarks",
+                "exact_lookup",
+                "run"
+              ],
+              "query": [
+                {
+                  "key": "variant",
+                  "value": "both"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Compare: 02. Multi-Column Filtering & Sort",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/benchmarks/composite_sort/run?variant=both",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "benchmarks",
+                "composite_sort",
+                "run"
+              ],
+              "query": [
+                {
+                  "key": "variant",
+                  "value": "both"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Compare: 03. Deep Pagination Trap (OFFSET vs Keyset)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/benchmarks/deep_pagination/run?variant=both",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "benchmarks",
+                "deep_pagination",
+                "run"
+              ],
+              "query": [
+                {
+                  "key": "variant",
+                  "value": "both"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Compare: 04. N+1 Query Disaster (101 Roundtrips vs JSON Join)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/benchmarks/n_plus_one/run?variant=both",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "benchmarks",
+                "n_plus_one",
+                "run"
+              ],
+              "query": [
+                {
+                  "key": "variant",
+                  "value": "both"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Compare: 05. Foreign Key Joins (Unindexed vs Indexed)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/benchmarks/unindexed_fk/run?variant=both",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "benchmarks",
+                "unindexed_fk",
+                "run"
+              ],
+              "query": [
+                {
+                  "key": "variant",
+                  "value": "both"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Compare: 06. Covering Index (Heap Fetch vs Index-Only Scan)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/benchmarks/covering_index/run?variant=both",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "benchmarks",
+                "covering_index",
+                "run"
+              ],
+              "query": [
+                {
+                  "key": "variant",
+                  "value": "both"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Compare: 07. Document JSONB (String Parse vs GIN Inverted)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/benchmarks/jsonb_gin/run?variant=both",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "benchmarks",
+                "jsonb_gin",
+                "run"
+              ],
+              "query": [
+                {
+                  "key": "variant",
+                  "value": "both"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Compare: 08. Fuzzy Search (LIKE wildcard vs Trigram GIN)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/benchmarks/fuzzy_trigram/run?variant=both",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "benchmarks",
+                "fuzzy_trigram",
+                "run"
+              ],
+              "query": [
+                {
+                  "key": "variant",
+                  "value": "both"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Compare: 09. Horizontal Scaling (Monolithic vs Partition Pruning)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/benchmarks/partition_pruning/run?variant=both",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "benchmarks",
+                "partition_pruning",
+                "run"
+              ],
+              "query": [
+                {
+                  "key": "variant",
+                  "value": "both"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Compare: 10. Write Scalability (250 Autocommits vs 1 Batch)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/benchmarks/batch_insert/run?variant=both",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "benchmarks",
+                "batch_insert",
+                "run"
+              ],
+              "query": [
+                {
+                  "key": "variant",
+                  "value": "both"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Interactive SQL Console",
+      "item": [
+        {
+          "name": "Run Custom SQL with EXPLAIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sql\": \"SELECT status, count(*), sum(total_cents) FROM orders GROUP BY status;\",\n  \"explain\": true,\n  \"sample_limit\": 10\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/query/run",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "query",
+                "run"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Analytical Summary - Revenue by Tier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sql\": \"SELECT c.tier, count(o.id) as orders_count, round(avg(o.total_cents)/100.0, 2) as avg_order_dollars FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.tier ORDER BY orders_count DESC;\",\n  \"explain\": true,\n  \"sample_limit\": 10\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/query/run",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "query",
+                "run"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

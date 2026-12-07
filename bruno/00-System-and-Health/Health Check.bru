@@ -1,0 +1,25 @@
+meta {
+  name: Health Check
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/health
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Database is connected", function() {
+    const data = res.getBody();
+    expect(data.status).to.equal("healthy");
+    expect(data.database).to.equal("connected");
+    console.log("PostgreSQL Version:", data.postgres_version);
+    console.log("Total Orders Seeded:", data.orders_count);
+  });
+}

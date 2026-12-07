@@ -1,0 +1,29 @@
+meta {
+  name: 03. Compare Deep Pagination
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/benchmarks/deep_pagination/run?variant=both
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Benchmark Comparison & Speedup", function() {
+    const data = res.getBody();
+    expect(data.speedup).to.be.an('object');
+    console.log("=================================================");
+    console.log(`⚡ [BENCHMARK] ${data.title}`);
+    console.log(`⏱️ Unoptimized (OFFSET 500k): ${data.unoptimized.execution_time_ms} ms`);
+    console.log(`⚡ Optimized (Keyset Seek):   ${data.optimized.execution_time_ms} ms`);
+    console.log(`🚀 SPEEDUP:                  ${data.speedup.multiplier} (${data.speedup.percent_faster})`);
+    console.log(`💾 Latency Saved:            ${data.speedup.latency_reduction_ms} ms`);
+    console.log("=================================================");
+  });
+}

@@ -1,0 +1,371 @@
+# ==============================================================================
+# Universal Comprehensive .gitignore
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. Operating System Files
+# ------------------------------------------------------------------------------
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# ------------------------------------------------------------------------------
+# 2. IDEs, Editors & Tooling
+# ------------------------------------------------------------------------------
+# VS Code (keep shared settings if needed, ignore local/personal)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+.history/
+
+# JetBrains (PyCharm, WebStorm, IntelliJ, GoLand, etc.)
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+cmake-build-*/
+
+# Vim / Neovim
+[._]*.s[a-v][a-z]
+!*.svg
+[._]*.sw[a-p]
+[._]s[a-rt-v][a-z]
+[._]ss[a-gi-z]
+[._]sw[a-p]
+Session.vim
+Sessionx.vim
+.netrwhist
+*.un~
+
+# Emacs
+*~
+\#*\#
+.\#*
+.dir-locals.el
+
+# Sublime Text
+*.tmlanguage.cache
+*.tmPreferences.cache
+*.stTheme.cache
+*.sublime-workspace
+*.sublime-project
+
+# Zed / Eclipse / NetBeans / Xcode
+.zed/
+.settings/
+.project
+.classpath
+.metadata/
+nbproject/
+xcuserdata/
+*.xcworkspace/
+*.xcodeproj/
+
+# ------------------------------------------------------------------------------
+# 3. Environment Variables, Secrets & Credentials
+# ------------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.envrc
+*.pem
+*.key
+*.crt
+*.cer
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.secret
+*.secrets
+secrets.json
+secrets.yaml
+secrets.yml
+credentials.json
+service-account*.json
+*firebase-adminsdk*.json
+.htpasswd
+
+# ------------------------------------------------------------------------------
+# 4. Python
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+.conda/
+
+# Testing, Linting & Type Checking
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+htmlcov/
+cover/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+cython_debug/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# ------------------------------------------------------------------------------
+# 5. JavaScript / TypeScript / Node.js / Frontend
+# ------------------------------------------------------------------------------
+node_modules/
+jspm_packages/
+bower_components/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# Logs & Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# Build & Framework Caches
+.next/
+out/
+.nuxt/
+.output/
+.svelte-kit/
+.astro/
+.vite/
+.turbo/
+.parcel-cache/
+.cache/
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+.vercel/
+.netlify/
+
+# Test & Coverage
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# ------------------------------------------------------------------------------
+# 6. Go, Rust, Java/JVM, C/C++, .NET, Ruby, PHP
+# ------------------------------------------------------------------------------
+# Go
+*.exe
+*.exe~
+*.dll
+*.dylib
+*.test
+*.out
+go.work
+go.work.sum
+vendor/
+
+# Rust
+target/
+**/*.rs.bk
+*.pdb
+
+# Java / Kotlin / Gradle / Maven
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+.gradle/
+.mvn/
+
+# C / C++
+*.o
+*.obj
+*.lo
+*.la
+*.a
+*.lib
+*.lai
+*.slo
+*.d
+*.gch
+*.pch
+*.ilk
+*.exp
+
+# .NET / C#
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Ruby / PHP
+.bundle/
+vendor/bundle/
+.byebug_history
+composer.phar
+
+# ------------------------------------------------------------------------------
+# 7. Databases & Local Data Volumes
+# ------------------------------------------------------------------------------
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-journal
+*.db-shm
+*.db-wal
+*.sql.gz
+*.dump
+*.rdb
+dump.rdb
+pgdata/
+mysql-data/
+mariadb-data/
+mongo-data/
+redis-data/
+
+# ------------------------------------------------------------------------------
+# 8. Docker, Infrastructure & Cloud
+# ------------------------------------------------------------------------------
+docker-compose.override.yml
+.docker/
+
+# Terraform / OpenTofu
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Ansible / Vagrant / Serverless / Pulumi
+*.retry
+.vagrant/
+.serverless/
+.pulumi/
+
+# ------------------------------------------------------------------------------
+# 9. Logs, Temporary Files, Backups & Archives
+# ------------------------------------------------------------------------------
+logs/
+*.log
+*.log.*
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.backup
+*.orig
+*.rej
+*.pid
+*.seed
+*.pid.lock
+
+# Archives (uncomment if you don't want compressed files tracked)
+# *.zip
+# *.tar.gz
+# *.tgz
+# *.rar
+# *.7z

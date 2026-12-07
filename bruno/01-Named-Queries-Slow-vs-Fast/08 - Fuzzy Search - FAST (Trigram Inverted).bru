@@ -1,0 +1,24 @@
+meta {
+  name: 08. Fuzzy Search - FAST (Trigram GIN Inverted Index)
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/api/queries/fuzzy-search/fast
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Query Execution Time & Scan Type", function() {
+    const data = res.getBody();
+    console.log("⚡ Execution Time (ms):", data.execution_time_ms);
+    console.log("🔍 Scan Type:", data.scan_types.join(", "));
+    console.log("💡 Takeaway: Trigram 3-character inverted index bitmap intersection in ~1ms!");
+  });
+}

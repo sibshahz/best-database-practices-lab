@@ -1,0 +1,25 @@
+meta {
+  name: 03. Pagination - SLOW (Deep OFFSET 500,000)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/queries/pagination/slow
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Query Execution Time & Scan Type", function() {
+    const data = res.getBody();
+    console.log("⏱️ Execution Time (ms):", data.execution_time_ms);
+    console.log("🔍 Scan Type:", data.scan_types.join(", "));
+    console.log("📄 Shared Blocks Visited:", data.shared_hit_blocks);
+    console.log("💡 Takeaway: O(N) Degradation — Discarded 500,000 tuples!");
+  });
+}

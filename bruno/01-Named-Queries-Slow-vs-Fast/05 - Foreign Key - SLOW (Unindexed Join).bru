@@ -1,0 +1,24 @@
+meta {
+  name: 05. Foreign Key - SLOW (Unindexed Join)
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/queries/foreign-key/slow
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Query Execution Time & Scan Type", function() {
+    const data = res.getBody();
+    console.log("⏱️ Execution Time (ms):", data.execution_time_ms);
+    console.log("🔍 Scan Type:", data.scan_types.join(", "));
+    console.log("💡 Takeaway: Scanned 1,000,000 rows because FK column customer_id had no index!");
+  });
+}

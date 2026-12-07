@@ -1,0 +1,28 @@
+meta {
+  name: 07. Compare JSONB GIN Index
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/benchmarks/jsonb_gin/run?variant=both
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Benchmark Comparison & Speedup", function() {
+    const data = res.getBody();
+    expect(data.speedup).to.be.an('object');
+    console.log("=================================================");
+    console.log(`⚡ [BENCHMARK] ${data.title}`);
+    console.log(`⏱️ Unoptimized (String Parse):  ${data.unoptimized.execution_time_ms} ms`);
+    console.log(`⚡ Optimized (GIN Inverted):    ${data.optimized.execution_time_ms} ms`);
+    console.log(`🚀 SPEEDUP:                     ${data.speedup.multiplier} (${data.speedup.percent_faster})`);
+    console.log("=================================================");
+  });
+}

@@ -1,0 +1,24 @@
+meta {
+  name: 05. Foreign Key - FAST (Indexed Nested Loop Join)
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/queries/foreign-key/fast
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Query Execution Time & Scan Type", function() {
+    const data = res.getBody();
+    console.log("⚡ Execution Time (ms):", data.execution_time_ms);
+    console.log("🔍 Scan Type:", data.scan_types.join(", "));
+    console.log("💡 Takeaway: Nested Loop with B-Tree Index Scan on orders(customer_id) in sub-millisecond!");
+  });
+}

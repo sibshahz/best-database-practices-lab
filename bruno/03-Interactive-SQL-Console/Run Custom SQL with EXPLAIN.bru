@@ -1,0 +1,33 @@
+meta {
+  name: Run Custom SQL with EXPLAIN
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/query/run
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "sql": "SELECT status, count(*), sum(total_cents) FROM orders GROUP BY status;",
+    "explain": true,
+    "sample_limit": 10
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Custom Query Metrics", function() {
+    const data = res.getBody();
+    console.log("⏱️ Execution Time (ms):", data.execution_time_ms);
+    console.log("🔍 Scan Types Detected:", data.scan_types.join(", "));
+    console.log("📊 Rows Returned:", data.row_count);
+    console.log("📄 Shared Hit Blocks:", data.shared_hit_blocks);
+  });
+}

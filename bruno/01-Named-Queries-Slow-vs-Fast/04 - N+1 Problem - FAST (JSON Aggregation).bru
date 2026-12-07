@@ -1,0 +1,24 @@
+meta {
+  name: 04. N+1 Problem - FAST (Single SQL Join with json_agg)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/queries/n-plus-one/fast
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Query Execution Time & Roundtrip Info", function() {
+    const data = res.getBody();
+    console.log("⚡ Execution Time (ms):", data.execution_time_ms);
+    console.log("📡 Mechanism: 1 Single Relational Query assembling nested JSON in-database");
+    console.log("💡 Takeaway: Eliminated 100 network round-trips!");
+  });
+}

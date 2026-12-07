@@ -1,0 +1,24 @@
+meta {
+  name: 09. Partitioning - FAST (Declarative Partition Pruning)
+  type: http
+  seq: 18
+}
+
+get {
+  url: {{baseUrl}}/api/queries/partitioning/fast
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Query Execution Time & Scan Type", function() {
+    const data = res.getBody();
+    console.log("⚡ Execution Time (ms):", data.execution_time_ms);
+    console.log("🔍 Scan Type:", data.scan_types.join(", "));
+    console.log("💡 Takeaway: Optimizer eliminated 9 out of 10 partitions via Partition Pruning!");
+  });
+}

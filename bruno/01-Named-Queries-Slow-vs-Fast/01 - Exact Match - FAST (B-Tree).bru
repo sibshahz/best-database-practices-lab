@@ -1,0 +1,25 @@
+meta {
+  name: 01. Exact Match - FAST (B-Tree Index Scan)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/queries/exact-lookup/fast
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Query Execution Time & Scan Type", function() {
+    const data = res.getBody();
+    console.log("⚡ Execution Time (ms):", data.execution_time_ms);
+    console.log("🔍 Scan Type:", data.scan_types.join(", "));
+    console.log("🎯 Buffer Hits:", data.shared_hit_blocks);
+    console.log("💡 Takeaway:", data.explanation);
+  });
+}

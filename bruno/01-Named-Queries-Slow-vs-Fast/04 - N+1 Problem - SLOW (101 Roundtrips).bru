@@ -1,0 +1,24 @@
+meta {
+  name: 04. N+1 Problem - SLOW (101 Network Roundtrips)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/queries/n-plus-one/slow
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Query Execution Time & Roundtrip Info", function() {
+    const data = res.getBody();
+    console.log("⏱️ Execution Time (ms):", data.execution_time_ms);
+    console.log("📡 Mechanism: 101 Individual Socket Queries in Application Loop");
+    console.log("💡 Takeaway:", data.explanation);
+  });
+}

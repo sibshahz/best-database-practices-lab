@@ -1,0 +1,29 @@
+meta {
+  name: 01. Compare Exact Match Lookup
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/benchmarks/exact_lookup/run?variant=both
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Benchmark Comparison & Speedup", function() {
+    const data = res.getBody();
+    expect(data.speedup).to.be.an('object');
+    console.log("=================================================");
+    console.log(`⚡ [BENCHMARK] ${data.title}`);
+    console.log(`⏱️ Unoptimized (Seq Scan):   ${data.unoptimized.execution_time_ms} ms`);
+    console.log(`⚡ Optimized (B-Tree Index):  ${data.optimized.execution_time_ms} ms`);
+    console.log(`🚀 SPEEDUP:                  ${data.speedup.multiplier} (${data.speedup.percent_faster})`);
+    console.log(`💾 Latency Saved:            ${data.speedup.latency_reduction_ms} ms`);
+    console.log("=================================================");
+  });
+}

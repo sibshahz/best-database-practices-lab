@@ -1,0 +1,24 @@
+meta {
+  name: 10. Batch Writes - SLOW (250 Autocommit Single Inserts)
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/api/queries/batch-insert/slow
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Query Execution Time & WAL Info", function() {
+    const data = res.getBody();
+    console.log("⏱️ Execution Time (ms):", data.execution_time_ms);
+    console.log("🔥 Disk I/O: 250 individual transactions and 250 WAL fsync flushes!");
+    console.log("💡 Takeaway:", data.explanation);
+  });
+}

@@ -1,0 +1,24 @@
+meta {
+  name: 10. Batch Writes - FAST (1 Batched Multi-Row Insert)
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/api/queries/batch-insert/fast
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Query Execution Time & WAL Info", function() {
+    const data = res.getBody();
+    console.log("⚡ Execution Time (ms):", data.execution_time_ms);
+    console.log("🔥 Disk I/O: 1 transaction and 1 single WAL flush for 250 rows!");
+    console.log("💡 Takeaway: High write throughput achieved by batching!");
+  });
+}

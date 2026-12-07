@@ -1,0 +1,28 @@
+meta {
+  name: 05. Compare Foreign Key Indexing
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/benchmarks/unindexed_fk/run?variant=both
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Benchmark Comparison & Speedup", function() {
+    const data = res.getBody();
+    expect(data.speedup).to.be.an('object');
+    console.log("=================================================");
+    console.log(`⚡ [BENCHMARK] ${data.title}`);
+    console.log(`⏱️ Unoptimized (Seq Scan Join): ${data.unoptimized.execution_time_ms} ms`);
+    console.log(`⚡ Optimized (Index Loop Join):  ${data.optimized.execution_time_ms} ms`);
+    console.log(`🚀 SPEEDUP:                     ${data.speedup.multiplier} (${data.speedup.percent_faster})`);
+    console.log("=================================================");
+  });
+}

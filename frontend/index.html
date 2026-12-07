@@ -1,0 +1,2664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Designing Data-Intensive Applications | 10 Demos & Visual Concepts Glossary</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #f8fafc;
+            color: #0f172a;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle dot-grid pattern for modern engineering aesthetic */
+        .bg-grid-pattern {
+            background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+            background-size: 24px 24px;
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: absolute;
+            top: 0;
+            left: 0;
+            padding: clamp(0.75rem, 1.8vh, 1.5rem) clamp(1rem, 3.5vw, 3.5rem);
+            box-sizing: border-box;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            transform: scale(0.985);
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+            z-index: 10;
+        }
+
+        /* Overview grid modal */
+        .grid-overview .slide {
+            position: relative !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            transform: scale(1) !important;
+            height: 190px !important;
+            width: 100% !important;
+            padding: 0.85rem !important;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .grid-overview .slide:hover {
+            border-color: #0284c7;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 10px 15px -3px rgba(2, 132, 199, 0.15);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 bg-grid-pattern select-none flex flex-col justify-between">
+
+    <!-- Top Sticky Header -->
+    <header class="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-6 py-2.5 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="flex items-center space-x-3">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-100 text-sky-700 font-bold font-mono text-xs border border-sky-200">
+                DB
+            </span>
+            <div class="flex items-baseline space-x-2">
+                <span class="font-bold text-sm tracking-tight text-slate-800">Designing Data-Intensive Applications</span>
+                <span id="slideTypeBadge" class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium border border-slate-200">
+                    10 Live Demos • 4M Rows
+                </span>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-2.5">
+            <!-- Glossary Sidebar Toggle Button -->
+            <button onclick="toggleGlossary()" title="Open Concepts Glossary (G)" class="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 shadow-sm transition">
+                <span>📖 Concepts Glossary</span>
+                <span class="text-[10px] bg-sky-200 text-sky-800 px-1.5 py-0.2 rounded font-mono font-bold">10 Terms</span>
+            </button>
+
+            <!-- Benchmark Dashboard Link -->
+            <a href="/demo" target="_blank" class="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                <span>⚡ Live Benchmark</span>
+                <span class="text-[10px] bg-emerald-800/40 px-1.5 py-0.2 rounded">Docker</span>
+            </a>
+
+            <!-- Slide Counter -->
+            <div class="text-xs font-mono font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
+                <span id="slideCounter">1 / 22</span>
+            </div>
+
+            <!-- Overview Button -->
+            <button onclick="toggleOverview()" title="Slide Overview (O)" class="text-xs bg-white hover:bg-slate-100 text-slate-700 font-medium px-2.5 py-1 rounded-md border border-slate-200 shadow-sm transition">
+                📑 Overview
+            </button>
+
+            <!-- Fullscreen Button -->
+            <button onclick="toggleFullscreen()" title="Fullscreen (F)" class="hidden md:inline-block text-xs bg-white hover:bg-slate-100 text-slate-700 font-medium px-2 py-1 rounded-md border border-slate-200 shadow-sm transition">
+                ⛶
+            </button>
+        </div>
+    </header>
+
+    <!-- Slide-Out Glossary Sidebar -->
+    <div id="glossaryBackdrop" onclick="toggleGlossary()" class="hidden fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-sm transition-opacity"></div>
+    <aside id="glossarySidebar" class="fixed top-0 right-0 bottom-0 z-50 w-80 md:w-96 bg-white border-l border-slate-200 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col justify-between">
+        <!-- Sidebar Header -->
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+            <div>
+                <h3 class="font-bold text-sm text-slate-800 flex items-center space-x-2">
+                    <span>📖 Database Concepts Glossary</span>
+                </h3>
+                <p class="text-[11px] text-slate-500">10 in-depth visual concept explainers</p>
+            </div>
+            <button onclick="toggleGlossary()" class="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-200 text-sm">
+                ✕
+            </button>
+        </div>
+
+        <!-- Sidebar Terms List -->
+        <div class="flex-1 overflow-y-auto p-3 space-y-2.5">
+            <!-- Term 1 -->
+            <div onclick="goToSlideAndClose(12)" class="p-2 rounded-lg border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition flex items-center space-x-3">
+                <img src="/static/images/btree_index.jpg" class="w-12 h-12 object-cover rounded-md border border-slate-200 bg-slate-50 flex-shrink-0" alt="B-Tree" />
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
+                        <span class="text-sky-700 font-bold uppercase">Concept #1</span>
+                        <span class="text-slate-400">Demo #1 &amp; #5</span>
+                    </div>
+                    <div class="font-bold text-xs text-slate-800 truncate">B-Tree Index</div>
+                    <div class="text-[11px] text-slate-500 truncate">Balanced trees, 8KB fan-out, O(log N).</div>
+                </div>
+            </div>
+
+            <!-- Term 2 -->
+            <div onclick="goToSlideAndClose(13)" class="p-2 rounded-lg border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition flex items-center space-x-3">
+                <img src="/static/images/composite_index.jpg" class="w-12 h-12 object-cover rounded-md border border-slate-200 bg-slate-50 flex-shrink-0" alt="Composite Index" />
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
+                        <span class="text-sky-700 font-bold uppercase">Concept #2</span>
+                        <span class="text-slate-400">Demo #2</span>
+                    </div>
+                    <div class="font-bold text-xs text-slate-800 truncate">Composite Index</div>
+                    <div class="text-[11px] text-slate-500 truncate">Multi-column telephone book sorting.</div>
+                </div>
+            </div>
+
+            <!-- Term 3 -->
+            <div onclick="goToSlideAndClose(14)" class="p-2 rounded-lg border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition flex items-center space-x-3">
+                <img src="/static/images/keyset_pagination.jpg" class="w-12 h-12 object-cover rounded-md border border-slate-200 bg-slate-50 flex-shrink-0" alt="Keyset Pagination" />
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
+                        <span class="text-sky-700 font-bold uppercase">Concept #3</span>
+                        <span class="text-slate-400">Demo #3</span>
+                    </div>
+                    <div class="font-bold text-xs text-slate-800 truncate">Keyset / Cursor Pagination</div>
+                    <div class="text-[11px] text-slate-500 truncate">O(1) bookmark cursor vs OFFSET waste.</div>
+                </div>
+            </div>
+
+            <!-- Term 4 -->
+            <div onclick="goToSlideAndClose(15)" class="p-2 rounded-lg border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition flex items-center space-x-3">
+                <img src="/static/images/n_plus_one.svg?v=2" class="w-12 h-12 object-contain rounded-md border border-slate-200 bg-slate-50 flex-shrink-0 p-0.5" alt="N+1 Query" />
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
+                        <span class="text-sky-700 font-bold uppercase">Concept #4</span>
+                        <span class="text-slate-400">Demo #4</span>
+                    </div>
+                    <div class="font-bold text-xs text-slate-800 truncate">The N+1 Query Problem</div>
+                    <div class="text-[11px] text-slate-500 truncate">ORM loop roundtrips vs 1 SQL JOIN.</div>
+                </div>
+            </div>
+
+            <!-- Term 5 -->
+            <div onclick="goToSlideAndClose(16)" class="p-2 rounded-lg border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition flex items-center space-x-3">
+                <img src="/static/images/foreign_key.svg?v=2" class="w-12 h-12 object-contain rounded-md border border-slate-200 bg-slate-50 flex-shrink-0 p-0.5" alt="Foreign Key" />
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
+                        <span class="text-sky-700 font-bold uppercase">Concept #5</span>
+                        <span class="text-slate-400">Demo #5</span>
+                    </div>
+                    <div class="font-bold text-xs text-slate-800 truncate">Foreign Key Indexes</div>
+                    <div class="text-[11px] text-slate-500 truncate">Constraints vs indexes &amp; table locks.</div>
+                </div>
+            </div>
+
+            <!-- Term 6 -->
+            <div onclick="goToSlideAndClose(17)" class="p-2 rounded-lg border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition flex items-center space-x-3">
+                <img src="/static/images/covering_index.svg?v=2" class="w-12 h-12 object-contain rounded-md border border-slate-200 bg-slate-50 flex-shrink-0 p-0.5" alt="Covering Index" />
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
+                        <span class="text-sky-700 font-bold uppercase">Concept #6</span>
+                        <span class="text-slate-400">Demo #6</span>
+                    </div>
+                    <div class="font-bold text-xs text-slate-800 truncate">Covering Indexes &amp; Table Heap</div>
+                    <div class="text-[11px] text-slate-500 truncate">INCLUDE clause &amp; Index-Only Scans.</div>
+                </div>
+            </div>
+
+            <!-- Term 7 -->
+            <div onclick="goToSlideAndClose(18)" class="p-2 rounded-lg border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition flex items-center space-x-3">
+                <img src="/static/images/gin_index.svg?v=2" class="w-12 h-12 object-contain rounded-md border border-slate-200 bg-slate-50 flex-shrink-0 p-0.5" alt="GIN Index" />
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
+                        <span class="text-sky-700 font-bold uppercase">Concept #7</span>
+                        <span class="text-slate-400">Demo #7</span>
+                    </div>
+                    <div class="font-bold text-xs text-slate-800 truncate">GIN Index (Inverted Index)</div>
+                    <div class="text-[11px] text-slate-500 truncate">JSON document shredding &amp; set intersection.</div>
+                </div>
+            </div>
+
+            <!-- Term 8 -->
+            <div onclick="goToSlideAndClose(19)" class="p-2 rounded-lg border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition flex items-center space-x-3">
+                <img src="/static/images/trigram_index.svg?v=2" class="w-12 h-12 object-contain rounded-md border border-slate-200 bg-slate-50 flex-shrink-0 p-0.5" alt="Trigram Index" />
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
+                        <span class="text-sky-700 font-bold uppercase">Concept #8</span>
+                        <span class="text-slate-400">Demo #8</span>
+                    </div>
+                    <div class="font-bold text-xs text-slate-800 truncate">Trigram Index (pg_trgm)</div>
+                    <div class="text-[11px] text-slate-500 truncate">3-character sliding windows for substring search.</div>
+                </div>
+            </div>
+
+            <!-- Term 9 -->
+            <div onclick="goToSlideAndClose(20)" class="p-2 rounded-lg border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition flex items-center space-x-3">
+                <img src="/static/images/partition_pruning.svg?v=2" class="w-12 h-12 object-contain rounded-md border border-slate-200 bg-slate-50 flex-shrink-0 p-0.5" alt="Partition Pruning" />
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
+                        <span class="text-sky-700 font-bold uppercase">Concept #9</span>
+                        <span class="text-slate-400">Demo #9</span>
+                    </div>
+                    <div class="font-bold text-xs text-slate-800 truncate">Partition Pruning</div>
+                    <div class="text-[11px] text-slate-500 truncate">Skipping 90% of files &amp; 1ms DROP TABLE.</div>
+                </div>
+            </div>
+
+            <!-- Term 10 -->
+            <div onclick="goToSlideAndClose(21)" class="p-2 rounded-lg border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 cursor-pointer transition flex items-center space-x-3">
+                <img src="/static/images/wal_fsync.svg?v=2" class="w-12 h-12 object-contain rounded-md border border-slate-200 bg-slate-50 flex-shrink-0 p-0.5" alt="WAL & fsync" />
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-[10px] font-mono mb-0.5">
+                        <span class="text-sky-700 font-bold uppercase">Concept #10</span>
+                        <span class="text-slate-400">Demo #10</span>
+                    </div>
+                    <div class="font-bold text-xs text-slate-800 truncate">Write-Ahead Log (WAL) &amp; fsync</div>
+                    <div class="text-[11px] text-slate-500 truncate">Physical flash write barriers &amp; batching.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div class="p-3 bg-slate-50 border-t border-slate-200 text-center text-xs text-slate-500">
+            Press <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-700">G</kbd> or <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-700">Esc</kbd> to close
+        </div>
+    </aside>
+
+    <!-- Main Slides Container -->
+    <main id="slideDeck" class="flex-1 w-full relative pt-14 pb-12">
+
+        <!-- ==========================================
+             SLIDE 1: Welcome & 10 Demos Overview
+             ========================================== -->
+        <section class="slide active flex flex-col justify-between">
+            <div class="max-w-6xl mx-auto w-full pt-4 space-y-4 text-center">
+                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-xs font-semibold tracking-wide uppercase">
+                    <span>University DBMS Guest Lecture</span>
+                    <span>•</span>
+                    <span>Query Optimization & Physical Storage</span>
+                </div>
+                
+                <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                    Designing <span class="text-sky-600">Data-Intensive</span> Applications
+                </h1>
+                
+                <p class="text-base md:text-lg text-slate-600 max-w-3xl mx-auto font-normal">
+                    Explore 10 real-world database performance bottlenecks across a realistic <strong>4,075,000-record</strong> PostgreSQL database. From slow table scans to sub-millisecond execution.
+                </p>
+            </div>
+
+            <!-- 10 Demo Cards Grid -->
+            <div class="max-w-6xl mx-auto w-full grid grid-cols-2 md:grid-cols-5 gap-3 py-2">
+                <!-- Card 1 -->
+                <div onclick="goToSlide(1)" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm hover:border-sky-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between">
+                    <div>
+                        <div class="text-[10px] font-bold text-sky-600 font-mono uppercase">Demo #1</div>
+                        <div class="text-xs font-bold text-slate-800 mt-1">Exact Match Lookup</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">1M Rows • B-Tree vs Scan</div>
+                    </div>
+                    <span class="inline-block mt-2 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded w-max">945x Faster</span>
+                </div>
+
+                <!-- Card 2 -->
+                <div onclick="goToSlide(2)" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm hover:border-sky-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between">
+                    <div>
+                        <div class="text-[10px] font-bold text-sky-600 font-mono uppercase">Demo #2</div>
+                        <div class="text-xs font-bold text-slate-800 mt-1">Filtering & Sorting</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Composite Index vs Quicksort</div>
+                    </div>
+                    <span class="inline-block mt-2 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded w-max">750x Faster</span>
+                </div>
+
+                <!-- Card 3 -->
+                <div onclick="goToSlide(3)" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm hover:border-sky-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between">
+                    <div>
+                        <div class="text-[10px] font-bold text-sky-600 font-mono uppercase">Demo #3</div>
+                        <div class="text-xs font-bold text-slate-800 mt-1">Deep Pagination</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Keyset Seek vs OFFSET 500k</div>
+                    </div>
+                    <span class="inline-block mt-2 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded w-max">2,600x Faster</span>
+                </div>
+
+                <!-- Card 4 -->
+                <div onclick="goToSlide(4)" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm hover:border-sky-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between">
+                    <div>
+                        <div class="text-[10px] font-bold text-sky-600 font-mono uppercase">Demo #4</div>
+                        <div class="text-xs font-bold text-slate-800 mt-1">The N+1 Query Disaster</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">101 Roundtrips vs 1 Join</div>
+                    </div>
+                    <span class="inline-block mt-2 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded w-max">Zero Network Ping-Pong</span>
+                </div>
+
+                <!-- Card 5 -->
+                <div onclick="goToSlide(5)" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm hover:border-sky-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between">
+                    <div>
+                        <div class="text-[10px] font-bold text-sky-600 font-mono uppercase">Demo #5</div>
+                        <div class="text-xs font-bold text-slate-800 mt-1">Unindexed Foreign Keys</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Nested Loop vs Seq Scan</div>
+                    </div>
+                    <span class="inline-block mt-2 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded w-max">505x Faster</span>
+                </div>
+
+                <!-- Card 6 -->
+                <div onclick="goToSlide(6)" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm hover:border-sky-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between">
+                    <div>
+                        <div class="text-[10px] font-bold text-sky-600 font-mono uppercase">Demo #6</div>
+                        <div class="text-xs font-bold text-slate-800 mt-1">Covering Indexes</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Index-Only vs Heap Fetches</div>
+                    </div>
+                    <span class="inline-block mt-2 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded w-max">0 Table Disk Reads</span>
+                </div>
+
+                <!-- Card 7 -->
+                <div onclick="goToSlide(7)" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm hover:border-sky-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between">
+                    <div>
+                        <div class="text-[10px] font-bold text-sky-600 font-mono uppercase">Demo #7</div>
+                        <div class="text-xs font-bold text-slate-800 mt-1">Document & JSONB</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">GIN Inverted vs String Parse</div>
+                    </div>
+                    <span class="inline-block mt-2 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded w-max">35x Faster</span>
+                </div>
+
+                <!-- Card 8 -->
+                <div onclick="goToSlide(8)" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm hover:border-sky-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between">
+                    <div>
+                        <div class="text-[10px] font-bold text-sky-600 font-mono uppercase">Demo #8</div>
+                        <div class="text-xs font-bold text-slate-800 mt-1">Fuzzy Text Search</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Trigram GIN vs LIKE '%...'</div>
+                    </div>
+                    <span class="inline-block mt-2 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded w-max">99x Faster</span>
+                </div>
+
+                <!-- Card 9 -->
+                <div onclick="goToSlide(9)" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm hover:border-sky-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between">
+                    <div>
+                        <div class="text-[10px] font-bold text-sky-600 font-mono uppercase">Demo #9</div>
+                        <div class="text-xs font-bold text-slate-800 mt-1">Partition Pruning</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Range Sub-tables vs Monolith</div>
+                    </div>
+                    <span class="inline-block mt-2 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded w-max">4x Faster + Instant Purge</span>
+                </div>
+
+                <!-- Card 10 -->
+                <div onclick="goToSlide(10)" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm hover:border-sky-500 hover:shadow-md cursor-pointer transition flex flex-col justify-between">
+                    <div>
+                        <div class="text-[10px] font-bold text-sky-600 font-mono uppercase">Demo #10</div>
+                        <div class="text-xs font-bold text-slate-800 mt-1">Write Scalability</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">1 Batched vs 500 Autocommits</div>
+                    </div>
+                    <span class="inline-block mt-2 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded w-max">145x Faster</span>
+                </div>
+            </div>
+
+            <!-- Bottom Instruction Bar -->
+            <div class="max-w-6xl mx-auto w-full flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-200">
+                <div class="flex items-center space-x-2">
+                    <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-mono font-semibold">SPACE</span>
+                    <span>or</span>
+                    <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-mono font-semibold">→</span>
+                    <span>to begin Demo #1</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span>Press <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-700">G</kbd> for Glossary Sidebar</span>
+                    <span>Press <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-700">O</kbd> for overview</span>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             SLIDE 2: Demo 1 — Exact Match Lookup
+             ========================================== -->
+        <section class="slide flex flex-col justify-between">
+            <!-- Header -->
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 text-xs font-mono font-bold uppercase">Demo #1</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Physical Storage & Indexing</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(12)" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        📖 Concept: B-Tree Index ➔
+                    </button>
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        ⚡ 945x Faster (135 ms ➔ 0.14 ms)
+                    </span>
+                    <a href="/demo?scenario=exact_lookup&autorun=true" target="_blank" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        Run Live ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    Exact Match Lookup in 1,000,000 Rows
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    Why searching for a specific tracking number without an index freezes your application.
+                </p>
+            </div>
+
+            <!-- Split Content -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <!-- Left Column: Explanation & Analogy (5 cols) -->
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-rose-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🔴 The Problem: Full Table Scan</span>
+                        </div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            Without an index, the database doesn't know where the record lives. It must read all <strong>15,000+ disk blocks</strong> (8KB each) from disk into RAM, checking every single one of the <strong>1,000,000 rows</strong> one by one.
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-amber-800 font-bold text-xs uppercase tracking-wide">
+                            <span>💡 Everyday Analogy: The Phone Book</span>
+                        </div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            Imagine finding a friend's phone number by opening a 1,000-page telephone directory and reading every name starting from page 1, entry 1, until you happen to find them.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between text-emerald-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🟢 The Solution: B-Tree Index</span>
+                            <button onclick="goToSlide(12)" class="text-[10px] text-emerald-700 underline font-normal">What's a B-Tree? ➔</button>
+                        </div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            Adding a B-Tree index (<code class="font-mono text-emerald-800 bg-emerald-100 px-1 rounded">CREATE INDEX</code>) builds a balanced search tree. The engine traverses 3-4 tree nodes and reads only <strong>3 disk blocks</strong> directly to the row.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Column: Visual Diagram (7 cols) -->
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+                    <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 text-center">
+                        Visual Execution Comparison
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 items-center">
+                        <div class="border border-rose-200 bg-rose-50/50 rounded-lg p-3 text-center flex flex-col items-center">
+                            <span class="text-xs font-bold text-rose-700 mb-2">Without Index (Sequential Scan)</span>
+                            <div class="w-full space-y-1 my-2">
+                                <div class="bg-rose-200 border border-rose-300 text-[10px] font-mono text-rose-800 py-1 rounded">Disk Block #1 (8KB) • 65 rows</div>
+                                <div class="bg-rose-200 border border-rose-300 text-[10px] font-mono text-rose-800 py-1 rounded">Disk Block #2 (8KB) • 65 rows</div>
+                                <div class="text-rose-400 font-bold text-xs">... 15,000+ DISK PAGES ...</div>
+                                <div class="bg-rose-200 border border-rose-300 text-[10px] font-mono text-rose-800 py-1 rounded">Disk Block #15,384 • 65 rows</div>
+                            </div>
+                            <div class="text-[11px] font-semibold text-rose-700 mt-2 bg-rose-100 px-2 py-1 rounded w-full">
+                                ⏱️ Reads 15,000 blocks (135 ms)
+                            </div>
+                        </div>
+
+                        <div class="border border-emerald-200 bg-emerald-50/50 rounded-lg p-3 text-center flex flex-col items-center">
+                            <span class="text-xs font-bold text-emerald-700 mb-2">With B-Tree Index (Index Scan)</span>
+                            <div class="w-full space-y-1.5 my-2 flex flex-col items-center">
+                                <div class="w-24 bg-emerald-600 text-white font-mono text-[10px] py-1 rounded shadow-sm">Root Node (1)</div>
+                                <div class="text-emerald-500 text-xs">↓</div>
+                                <div class="w-36 bg-emerald-500 text-white font-mono text-[10px] py-1 rounded shadow-sm">Branch Page (2)</div>
+                                <div class="text-emerald-500 text-xs">↓</div>
+                                <div class="w-44 bg-emerald-400 text-slate-900 font-mono text-[10px] py-1 rounded shadow-sm">Leaf Node (3) ➔ Pointer</div>
+                            </div>
+                            <div class="text-[11px] font-semibold text-emerald-700 mt-2 bg-emerald-100 px-2 py-1 rounded w-full">
+                                ⚡ Reads 3 blocks (0.14 ms)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center text-xs text-slate-600">
+                        🔑 <strong>Takeaway:</strong> B-Trees turn a slow linear search <code class="font-mono text-slate-700">O(N)</code> into an instantaneous logarithmic tree lookup <code class="font-mono text-slate-700">O(log N)</code>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer / Navigation -->
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <span>Use <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">←</kbd> and <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">→</kbd> to navigate</span>
+                <span class="font-mono text-slate-600">Slide 2 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             SLIDE 3: Demo 2 — Multi-Column Filtering & Sorting
+             ========================================== -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 text-xs font-mono font-bold uppercase">Demo #2</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Query Optimization</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(13)" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        📖 Concept: Composite Index ➔
+                    </button>
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        ⚡ 750x Faster (82 ms ➔ 0.11 ms)
+                    </span>
+                    <a href="/demo?scenario=composite_sort&autorun=true" target="_blank" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        Run Live ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    Multi-Column Filtering & Sorting
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    How to eliminate expensive in-memory Quicksort nodes from your database queries.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-rose-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🔴 The Problem: Filter Then Sort in RAM</span>
+                        </div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            A single-column index on <code class="font-mono bg-rose-100 px-1 rounded">customer_id</code> finds matching orders, but PostgreSQL must still load thousands of rows into server RAM and burn CPU cycles executing an expensive <strong>Quicksort</strong> on <code class="font-mono bg-rose-100 px-1 rounded">created_at DESC</code>.
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-amber-800 font-bold text-xs uppercase tracking-wide">
+                            <span>💡 Everyday Analogy: The Recipe Binder</span>
+                        </div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            You grab your binder of Italian recipes, but all the recipe sheets are scattered randomly. You have to lay 5,000 sheets across the kitchen floor to sort them by cooking time before picking the fastest 20.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between text-emerald-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🟢 The Solution: Composite Index</span>
+                            <button onclick="goToSlide(13)" class="text-[10px] text-emerald-700 underline font-normal">How it sorts ➔</button>
+                        </div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            Creating an index on <code class="font-mono bg-emerald-100 px-1 rounded">(customer_id, status, created_at DESC)</code> pre-filters and <strong>pre-sorts the rows on disk</strong>! The database grabs the top 20 rows with <strong>zero CPU sorting</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+                    <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 text-center">
+                        Query Execution Flowchart
+                    </div>
+
+                    <div class="space-y-4 my-2">
+                        <div class="border border-rose-200 bg-rose-50/50 rounded-lg p-3">
+                            <div class="flex items-center justify-between text-xs font-bold text-rose-700 mb-1">
+                                <span>Single-Column Index (Filter + CPU Sort)</span>
+                                <span class="bg-rose-100 px-2 py-0.5 rounded">81.8 ms</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] font-mono text-slate-700 mt-2">
+                                <div class="bg-white border border-rose-200 px-2.5 py-1.5 rounded text-center">Fetch Cust #4529</div>
+                                <span class="text-rose-500 font-bold">➔</span>
+                                <div class="bg-rose-200 border border-rose-300 px-2.5 py-1.5 rounded text-center text-rose-900 font-bold">CPU Quicksort in RAM</div>
+                                <span class="text-rose-500 font-bold">➔</span>
+                                <div class="bg-white border border-slate-200 px-2.5 py-1.5 rounded text-center">LIMIT 20</div>
+                            </div>
+                        </div>
+
+                        <div class="border border-emerald-200 bg-emerald-50/50 rounded-lg p-3">
+                            <div class="flex items-center justify-between text-xs font-bold text-emerald-700 mb-1">
+                                <span>Composite Index (Pre-sorted B-Tree Seek)</span>
+                                <span class="bg-emerald-100 px-2 py-0.5 rounded">0.11 ms</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] font-mono text-slate-700 mt-2">
+                                <div class="bg-emerald-100 border border-emerald-300 px-3 py-1.5 rounded text-center text-emerald-900 font-bold col-span-2">
+                                    B-Tree: (customer_id, status, created_at DESC)
+                                </div>
+                                <span class="text-emerald-500 font-bold">➔</span>
+                                <div class="bg-white border border-emerald-300 px-3 py-1.5 rounded text-center font-bold text-emerald-800">
+                                    Take First 20 Rows (0 Sort)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center text-xs text-slate-600">
+                        🔑 <strong>Takeaway:</strong> Column order matters! Place equality filters first (<code class="font-mono text-slate-700">customer_id</code>), then sort columns (<code class="font-mono text-slate-700">created_at DESC</code>).
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <span>Use <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">←</kbd> and <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">→</kbd> to navigate</span>
+                <span class="font-mono text-slate-600">Slide 3 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             SLIDE 4: Demo 3 — The Deep Pagination Trap
+             ========================================== -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 text-xs font-mono font-bold uppercase">Demo #3</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">API Design & Cursors</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(14)" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        📖 Concept: Keyset Pagination ➔
+                    </button>
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        ⚡ 2,600x Faster (209 ms ➔ 0.08 ms)
+                    </span>
+                    <a href="/demo?scenario=deep_pagination&autorun=true" target="_blank" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        Run Live ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    The Deep Pagination Trap
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    Why <code class="font-mono text-rose-600 bg-rose-50 px-1 rounded">OFFSET 500000</code> slows down with every page, and how Keyset Cursors fix it permanently.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-rose-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🔴 The Problem: OFFSET Discards Work</span>
+                        </div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            The database cannot jump straight to row 500,000. It must traverse, count, and discard all <strong>500,000 preceding rows</strong> before returning the 20 rows you asked for! Latency increases linearly with page depth.
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-amber-800 font-bold text-xs uppercase tracking-wide">
+                            <span>💡 Everyday Analogy: Reading Page 500</span>
+                        </div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            To read page 500 of a book, you are forced to re-read pages 1 through 499 from the beginning every time. Page 1 takes 1 second; page 500 takes 2 hours.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between text-emerald-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🟢 The Solution: Keyset / Cursor Pagination</span>
+                            <button onclick="goToSlide(14)" class="text-[10px] text-emerald-700 underline font-normal">Cursor mechanics ➔</button>
+                        </div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            Use the last seen ID as a bookmark: <code class="font-mono bg-emerald-100 px-1 rounded">WHERE id > 500000 LIMIT 20</code>. The B-Tree performs a binary search straight to ID 500,001 and reads only 20 rows in <strong>0.08 ms</strong>!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+                    <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 text-center">
+                        Visual Row Reading Comparison
+                    </div>
+
+                    <div class="space-y-4 my-2">
+                        <div class="border border-rose-200 bg-rose-50/50 rounded-lg p-3">
+                            <div class="flex justify-between text-xs font-bold text-rose-700 mb-2">
+                                <span>OFFSET 500000 LIMIT 20 (O(N) Waste)</span>
+                                <span class="bg-rose-100 px-2 py-0.5 rounded">209 ms</span>
+                            </div>
+                            <div class="w-full flex rounded overflow-hidden h-7 text-[10px] font-bold text-center">
+                                <div class="bg-rose-300 text-rose-900 flex items-center justify-center" style="width: 88%;">
+                                    ❌ Read & Discarded: 500,000 Rows
+                                </div>
+                                <div class="bg-emerald-500 text-white flex items-center justify-center" style="width: 12%;">
+                                    20 Kept
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border border-emerald-200 bg-emerald-50/50 rounded-lg p-3">
+                            <div class="flex justify-between text-xs font-bold text-emerald-700 mb-2">
+                                <span>WHERE id &gt; 500000 LIMIT 20 (O(1) Seek)</span>
+                                <span class="bg-emerald-100 px-2 py-0.5 rounded">0.08 ms</span>
+                            </div>
+                            <div class="w-full flex items-center space-x-2">
+                                <span class="text-xs font-mono text-emerald-700 bg-emerald-100 px-2 py-1 rounded font-bold">
+                                    🔖 Bookmark: Jump directly to ID 500001
+                                </span>
+                                <span class="text-emerald-500 font-bold">➔</span>
+                                <div class="flex-1 bg-emerald-500 text-white text-[11px] font-bold py-1.5 text-center rounded">
+                                    Reads exactly 20 rows!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center text-xs text-slate-600">
+                        🔑 <strong>Takeaway:</strong> Never use deep OFFSET in production APIs. Use Keyset / Cursor pagination for guaranteed sub-millisecond responses on page 1 or page 50,000.
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <span>Use <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">←</kbd> and <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">→</kbd> to navigate</span>
+                <span class="font-mono text-slate-600">Slide 4 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             SLIDE 5: Demo 4 — The N+1 Query Disaster
+             ========================================== -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 text-xs font-mono font-bold uppercase">Demo #4</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Application Architecture</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(15)" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        📖 Concept: N+1 Problem ➔
+                    </button>
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        ⚡ 101 Roundtrips ➔ 1 Roundtrip
+                    </span>
+                    <a href="/demo?scenario=n_plus_one&autorun=true" target="_blank" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        Run Live ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    The N+1 Query Disaster
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    How loops in application code kill database connection pools with network latency.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-rose-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🔴 The Problem: 101 Network Roundtrips</span>
+                        </div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            ORM loops fetch 50 orders in 1 query, then fire 50 queries for customer details and 50 queries for items. Even if each query takes 0.1ms, network ping-pong adds <strong>101 separate roundtrips</strong>!
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-amber-800 font-bold text-xs uppercase tracking-wide">
+                            <span>💡 Everyday Analogy: 101 Grocery Trips</span>
+                        </div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            Driving to the grocery store 101 separate times—one trip for bread, one for eggs, one for apples—instead of taking a single shopping list and buying everything in one trip.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between text-emerald-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🟢 The Solution: Single SQL JOIN with json_agg()</span>
+                            <button onclick="goToSlide(15)" class="text-[10px] text-emerald-700 underline font-normal">ORM fixes ➔</button>
+                        </div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            Let the database do what it was designed to do: join orders, customers, and items in memory. Returns a single, complete nested JSON document in <strong>1 single roundtrip</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+                    <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 text-center">
+                        Network Traffic Comparison
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 items-center my-2">
+                        <div class="border border-rose-200 bg-rose-50/50 rounded-lg p-3 text-center">
+                            <span class="text-xs font-bold text-rose-700">ORM Loop (N+1 Anti-Pattern)</span>
+                            <div class="flex items-center justify-between text-xs font-mono my-2 text-slate-700">
+                                <span class="bg-white border px-1.5 py-0.5 rounded">App Server</span>
+                                <span class="text-rose-600 font-bold">⇄ 101 Pings ⇄</span>
+                                <span class="bg-white border px-1.5 py-0.5 rounded">Database</span>
+                            </div>
+                            <div class="space-y-1 text-[10px] font-mono text-rose-800">
+                                <div>• 1 query for 50 orders</div>
+                                <div>• 50 queries for customers</div>
+                                <div>• 50 queries for order items</div>
+                            </div>
+                            <div class="text-[11px] font-semibold text-rose-700 mt-2 bg-rose-100 px-2 py-0.5 rounded">
+                                ⚠️ High network overhead & socket contention
+                            </div>
+                        </div>
+
+                        <div class="border border-emerald-200 bg-emerald-50/50 rounded-lg p-3 text-center">
+                            <span class="text-xs font-bold text-emerald-700">Single SQL JOIN (1 Query)</span>
+                            <div class="flex items-center justify-between text-xs font-mono my-2 text-slate-700">
+                                <span class="bg-white border px-1.5 py-0.5 rounded">App Server</span>
+                                <span class="text-emerald-600 font-bold">➔ 1 Request ➔</span>
+                                <span class="bg-white border px-1.5 py-0.5 rounded">Database</span>
+                            </div>
+                            <div class="space-y-1 text-[10px] font-mono text-emerald-800">
+                                <div>• 1 SQL query with JOIN</div>
+                                <div>• Pre-aggregates JSON in RAM</div>
+                                <div>• 1 response payload</div>
+                            </div>
+                            <div class="text-[11px] font-semibold text-emerald-700 mt-2 bg-emerald-100 px-2 py-0.5 rounded">
+                                ⚡ Instant response, minimal connection usage
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center text-xs text-slate-600">
+                        🔑 <strong>Takeaway:</strong> Network latency dwarfs in-database execution time. Always push relational joins and aggregations into SQL instead of application loops.
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <span>Use <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">←</kbd> and <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">→</kbd> to navigate</span>
+                <span class="font-mono text-slate-600">Slide 5 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             SLIDE 6: Demo 5 — Unindexed Foreign Keys
+             ========================================== -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 text-xs font-mono font-bold uppercase">Demo #5</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Relational Schema Design</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(16)" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        📖 Concept: Foreign Key Index ➔
+                    </button>
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        ⚡ 505x Faster (100 ms ➔ 0.20 ms)
+                    </span>
+                    <a href="/demo?scenario=unindexed_fk&autorun=true" target="_blank" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        Run Live ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    Unindexed Foreign Keys & Joins
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    The common myth: Foreign keys do NOT automatically create indexes in PostgreSQL.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-rose-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🔴 The Myth: "FKs are automatically indexed"</span>
+                        </div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            <code class="font-mono bg-rose-100 px-1 rounded">FOREIGN KEY (customer_id)</code> enforces integrity, but does <strong>NOT</strong> create an index on the referencing table! Joining on <code class="font-mono bg-rose-100 px-1 rounded">customer_id</code> scans all 1,000,000 orders every time.
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-amber-800 font-bold text-xs uppercase tracking-wide">
+                            <span>💡 Everyday Analogy: The Missing Directory</span>
+                        </div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            Giving an employee a keycard to a skyscraper without recording their room number in the building directory. To find them, security has to knock on every office door in the building.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between text-emerald-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🟢 The Solution: Explicit FK Index</span>
+                            <button onclick="goToSlide(16)" class="text-[10px] text-emerald-700 underline font-normal">Table lock danger ➔</button>
+                        </div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            Explicitly add <code class="font-mono bg-emerald-100 px-1 rounded">CREATE INDEX idx_orders_customer_id ON orders(customer_id)</code>. PostgreSQL executes a fast <strong>Nested Loop Index Scan</strong> in <strong>0.20 ms</strong>!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+                    <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 text-center">
+                        Join Plan Execution
+                    </div>
+
+                    <div class="space-y-4 my-2">
+                        <div class="border border-rose-200 bg-rose-50/50 rounded-lg p-3">
+                            <div class="flex justify-between text-xs font-bold text-rose-700 mb-1">
+                                <span>No Foreign Key Index (Hash Join / Table Scan)</span>
+                                <span class="bg-rose-100 px-2 py-0.5 rounded">99.5 ms</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs font-mono text-slate-700 mt-2">
+                                <div class="bg-white border px-2 py-1 rounded">Customer #12045</div>
+                                <span class="text-rose-500 font-bold">➔</span>
+                                <div class="bg-rose-200 border border-rose-300 px-2 py-1 rounded font-bold text-rose-900">
+                                    Full Scan of 1,000,000 Orders Table
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border border-emerald-200 bg-emerald-50/50 rounded-lg p-3">
+                            <div class="flex justify-between text-xs font-bold text-emerald-700 mb-1">
+                                <span>Indexed Foreign Key (Nested Loop Index Scan)</span>
+                                <span class="bg-emerald-100 px-2 py-0.5 rounded">0.20 ms</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs font-mono text-slate-700 mt-2">
+                                <div class="bg-white border px-2 py-1 rounded">Customer #12045</div>
+                                <span class="text-emerald-500 font-bold">➔</span>
+                                <div class="bg-emerald-200 border border-emerald-300 px-2 py-1 rounded font-bold text-emerald-900">
+                                    B-Tree Index Seek: Points to exact 5 orders
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center text-xs text-slate-600">
+                        🔑 <strong>Takeaway:</strong> Always index foreign key columns in relational schemas. Unindexed foreign keys also cause full table locks during parent record deletions!
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <span>Use <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">←</kbd> and <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">→</kbd> to navigate</span>
+                <span class="font-mono text-slate-600">Slide 6 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             SLIDE 7: Demo 6 — Covering Indexes
+             ========================================== -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 text-xs font-mono font-bold uppercase">Demo #6</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Advanced Indexing</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(17)" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        📖 Concept: Covering Index & Heap ➔
+                    </button>
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        ⚡ 3x Faster (Zero Table Disk Reads)
+                    </span>
+                    <a href="/demo?scenario=covering_index&autorun=true" target="_blank" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        Run Live ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    Covering Indexes & Index-Only Scans
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    How the <code class="font-mono text-sky-600 bg-sky-50 px-1 rounded">INCLUDE</code> clause lets queries run entirely inside index memory without touching disk tables.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-rose-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🔴 The Problem: Random Heap Jumps</span>
+                        </div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            A standard index on <code class="font-mono bg-rose-100 px-1 rounded">order_date</code> finds row pointers, but to read <code class="font-mono bg-rose-100 px-1 rounded">status</code> and <code class="font-mono bg-rose-100 px-1 rounded">total_cents</code>, the database must jump to the table on disk <strong>50,000 times</strong> (Heap Fetches).
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-amber-800 font-bold text-xs uppercase tracking-wide">
+                            <span>💡 Everyday Analogy: The Encyclopedia</span>
+                        </div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            Finding an article title in an encyclopedia's back index, but having to walk to the bookshelf and pull 50,000 heavy volumes off the shelf just to check the year each article was written.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between text-emerald-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🟢 The Solution: Covering Index (INCLUDE)</span>
+                            <button onclick="goToSlide(17)" class="text-[10px] text-emerald-700 underline font-normal">Leaf payload storage ➔</button>
+                        </div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            <code class="font-mono bg-emerald-100 px-1 rounded">CREATE INDEX ... (order_date) INCLUDE (status, total_cents)</code>. Packs the payload columns directly into index leaf pages! <strong>Index-Only Scan</strong>: table heap is never touched.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+                    <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 text-center">
+                        Disk Page Access Comparison
+                    </div>
+
+                    <div class="space-y-4 my-2">
+                        <div class="border border-rose-200 bg-rose-50/50 rounded-lg p-3">
+                            <div class="flex justify-between text-xs font-bold text-rose-700 mb-1">
+                                <span>Standard Index Scan (50,000 Heap Jumps)</span>
+                                <span class="bg-rose-100 px-2 py-0.5 rounded">105.6 ms</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs font-mono text-slate-700 mt-2">
+                                <div class="bg-white border px-2 py-1 rounded">Index Page</div>
+                                <span class="text-rose-500 font-bold">➔ Random Jumps ➔</span>
+                                <div class="bg-rose-200 border border-rose-300 px-2 py-1 rounded font-bold text-rose-900">
+                                    Table Heap Disk Pages
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border border-emerald-200 bg-emerald-50/50 rounded-lg p-3">
+                            <div class="flex justify-between text-xs font-bold text-emerald-700 mb-1">
+                                <span>Covering Index (Index-Only Scan)</span>
+                                <span class="bg-emerald-100 px-2 py-0.5 rounded">35.8 ms</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs font-mono text-slate-700 mt-2">
+                                <div class="bg-emerald-100 border border-emerald-300 px-3 py-1.5 rounded font-bold text-emerald-900 w-full text-center">
+                                    Index Leaf Page contains: [Date | Status | Total Cents] ➔ 0 Table Reads!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center text-xs text-slate-600">
+                        🔑 <strong>Takeaway:</strong> The fastest disk read is the one you never make. For high-throughput analytics, <code class="font-mono text-slate-700">INCLUDE</code> payload columns to avoid visiting table heap blocks.
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <span>Use <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">←</kbd> and <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">→</kbd> to navigate</span>
+                <span class="font-mono text-slate-600">Slide 7 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             SLIDE 8: Demo 7 — Document & JSONB Querying
+             ========================================== -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 text-xs font-mono font-bold uppercase">Demo #7</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Semi-Structured Data</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(18)" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        📖 Concept: GIN Inverted Index ➔
+                    </button>
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        ⚡ 35x Faster (12 ms ➔ 0.33 ms)
+                    </span>
+                    <a href="/demo?scenario=jsonb_gin&autorun=true" target="_blank" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        Run Live ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    Document & JSONB Querying
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    How Generalized Inverted Indexes (GIN) provide MongoDB-style speed in a relational database.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-rose-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🔴 The Problem: CPU String Parsing</span>
+                        </div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            Using <code class="font-mono bg-rose-100 px-1 rounded">payload-&gt;&gt;'key' = 'val'</code> forces PostgreSQL to parse the binary JSON object for all <strong>1,000,000 rows on the CPU</strong>. High CPU spikes and latency!
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-amber-800 font-bold text-xs uppercase tracking-wide">
+                            <span>💡 Everyday Analogy: 1M Sealed Envelopes</span>
+                        </div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            Looking for a specific postal stamp inside 1,000,000 sealed envelopes by opening each envelope with a letter opener and reading the paper inside one by one.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between text-emerald-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🟢 The Solution: GIN Inverted Index</span>
+                            <button onclick="goToSlide(18)" class="text-[10px] text-emerald-700 underline font-normal">Posting trees ➔</button>
+                        </div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            <code class="font-mono bg-emerald-100 px-1 rounded">CREATE INDEX USING GIN (payload jsonb_path_ops)</code>. Breaks JSON key-value pairs into an inverted index dictionary. Lookups via <code class="font-mono bg-emerald-100 px-1 rounded">@&gt;</code> run in <strong>0.33 ms</strong>!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+                    <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 text-center">
+                        JSON Query Architecture
+                    </div>
+
+                    <div class="space-y-4 my-2">
+                        <div class="border border-rose-200 bg-rose-50/50 rounded-lg p-3">
+                            <div class="flex justify-between text-xs font-bold text-rose-700 mb-1">
+                                <span>payload-&gt;&gt;'field' (1M Row CPU Parse)</span>
+                                <span class="bg-rose-100 px-2 py-0.5 rounded">11.7 ms</span>
+                            </div>
+                            <div class="text-[11px] font-mono text-slate-700 mt-1">
+                                [Row 1 JSON ➔ CPU Parse] ➔ [Row 2 JSON ➔ CPU Parse] ... ➔ 1M times!
+                            </div>
+                        </div>
+
+                        <div class="border border-emerald-200 bg-emerald-50/50 rounded-lg p-3">
+                            <div class="flex justify-between text-xs font-bold text-emerald-700 mb-1">
+                                <span>GIN Inverted Index (Containment @&gt;)</span>
+                                <span class="bg-emerald-100 px-2 py-0.5 rounded">0.33 ms</span>
+                            </div>
+                            <div class="bg-white border border-emerald-200 rounded p-2 text-[11px] font-mono text-emerald-900 mt-1">
+                                Key-Value Hash: <code class="bg-emerald-50 px-1">"shipping_speed: priority"</code> ➔ Direct list of Order IDs [42, 108, 951...]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center text-xs text-slate-600">
+                        🔑 <strong>Takeaway:</strong> PostgreSQL gives you the best of both worlds: ACID reliability and document flexibility. But always use GIN indexes for production JSONB queries!
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <span>Use <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">←</kbd> and <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">→</kbd> to navigate</span>
+                <span class="font-mono text-slate-600">Slide 8 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             SLIDE 9: Demo 8 — Fuzzy Text Search & Wildcards
+             ========================================== -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 text-xs font-mono font-bold uppercase">Demo #8</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Search & Text Indexing</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(19)" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        📖 Concept: Trigram Index ➔
+                    </button>
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        ⚡ 99x Faster (103 ms ➔ 1.04 ms)
+                    </span>
+                    <a href="/demo?scenario=fuzzy_trigram&autorun=true" target="_blank" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        Run Live ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    Fuzzy Text Search & Leading Wildcards
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    Why <code class="font-mono text-rose-600 bg-rose-50 px-1 rounded">LIKE '%substring%'</code> ignores standard B-Trees and how Trigram GIN indexes save the day.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-rose-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🔴 The Problem: Leading Wildcard Trap</span>
+                        </div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            B-Trees only sort from left-to-right (prefix matching <code class="font-mono bg-rose-100 px-1 rounded">term%</code>). A leading wildcard (<code class="font-mono bg-rose-100 px-1 rounded">%term%</code>) makes B-Trees completely useless, scanning all <strong>300,000 reviews</strong>.
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-amber-800 font-bold text-xs uppercase tracking-wide">
+                            <span>💡 Everyday Analogy: Substring in a Dictionary</span>
+                        </div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            Finding any word in the dictionary that has "cat" in the middle (e.g. vacation, scatter, indicator). The alphabetical ordering of the dictionary is completely useless!
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between text-emerald-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🟢 The Solution: Trigram GIN Index</span>
+                            <button onclick="goToSlide(19)" class="text-[10px] text-emerald-700 underline font-normal">3-letter slices ➔</button>
+                        </div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            <code class="font-mono bg-emerald-100 px-1 rounded">CREATE INDEX USING GIN (text gin_trgm_ops)</code>. Splits text into 3-letter slices (<code class="font-mono text-emerald-800">"the"</code>, <code class="font-mono text-emerald-800">"her"</code>, <code class="font-mono text-emerald-800">"erm"</code>). Matches substrings in <strong>1.04 ms</strong>!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+                    <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 text-center">
+                        How Trigram Inverted Indexes Work
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-center my-2">
+                        <span class="text-xs text-slate-500 font-medium">Search phrase "thermal" sliced into 3-character trigrams:</span>
+                        <div class="flex justify-center space-x-2 my-2 text-xs font-mono font-bold">
+                            <span class="bg-sky-100 text-sky-800 border border-sky-300 px-2 py-1 rounded">the</span>
+                            <span class="bg-sky-100 text-sky-800 border border-sky-300 px-2 py-1 rounded">her</span>
+                            <span class="bg-sky-100 text-sky-800 border border-sky-300 px-2 py-1 rounded">erm</span>
+                            <span class="bg-sky-100 text-sky-800 border border-sky-300 px-2 py-1 rounded">rma</span>
+                            <span class="bg-sky-100 text-sky-800 border border-sky-300 px-2 py-1 rounded">mal</span>
+                        </div>
+                        <div class="text-xs text-slate-600 mt-1">
+                            The GIN index intersects these trigram lists in RAM instantly!
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mt-2 text-center">
+                        <div class="border border-rose-200 bg-rose-50/50 p-2 rounded">
+                            <span class="text-xs font-bold text-rose-700">LIKE '%term%' (Seq Scan)</span>
+                            <div class="text-xs font-semibold text-rose-900 mt-1">103.5 ms</div>
+                        </div>
+                        <div class="border border-emerald-200 bg-emerald-50/50 p-2 rounded">
+                            <span class="text-xs font-bold text-emerald-700">Trigram GIN Index Scan</span>
+                            <div class="text-xs font-semibold text-emerald-900 mt-1">1.04 ms (99x Faster)</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center text-xs text-slate-600">
+                        🔑 <strong>Takeaway:</strong> Never use <code class="font-mono text-slate-700">LIKE '%...%'</code> without trigram (<code class="font-mono text-slate-700">pg_trgm</code>) indexing or full-text search (<code class="font-mono text-slate-700">tsvector</code>).
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <span>Use <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">←</kbd> and <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">→</kbd> to navigate</span>
+                <span class="font-mono text-slate-600">Slide 9 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             SLIDE 10: Demo 9 — Horizontal Scaling: Partition Pruning
+             ========================================== -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 text-xs font-mono font-bold uppercase">Demo #9</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Horizontal Scaling</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(20)" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        📖 Concept: Partition Pruning ➔
+                    </button>
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        ⚡ 4x Faster + Instant Archiving
+                    </span>
+                    <a href="/demo?scenario=partition_pruning&autorun=true" target="_blank" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        Run Live ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    Horizontal Scaling: Declarative Partition Pruning
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    Dividing large tables so the query engine can ignore 90% of physical data blocks.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-rose-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🔴 The Problem: Giant Monolithic Tables</span>
+                        </div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            When tables grow to 100M+ rows, indexes balloon past available RAM. Querying Q1 2025 still searches through years of ancient history. Deleting old data causes massive table locks and WAL spikes.
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-amber-800 font-bold text-xs uppercase tracking-wide">
+                            <span>💡 Everyday Analogy: 10 Years of Receipts</span>
+                        </div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            Storing 10 years of business receipts in one giant overflowing warehouse box. Finding last month's receipt means sifting through 10 years of paper clutter.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between text-emerald-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🟢 The Solution: Range Partition Pruning</span>
+                            <button onclick="goToSlide(20)" class="text-[10px] text-emerald-700 underline font-normal">Sub-table routing ➔</button>
+                        </div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            Split table into quarterly sub-tables. The query engine uses <strong>Partition Pruning</strong> to eliminate 8 of 9 partitions! Instant data archiving via <code class="font-mono bg-emerald-100 px-1 rounded">DROP TABLE part_2024_q1</code> in 1 millisecond.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+                    <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 text-center">
+                        Physical Storage Layout: Monolith vs Partitions
+                    </div>
+
+                    <div class="space-y-4 my-2">
+                        <div class="border border-rose-200 bg-rose-50/50 rounded-lg p-3">
+                            <span class="text-xs font-bold text-rose-700">Monolithic Table (1,000,000 Rows in 1 File)</span>
+                            <div class="w-full bg-rose-200 border border-rose-300 text-rose-900 text-xs font-mono py-2 rounded text-center mt-1">
+                                [2024 Data] [2025 Data] [2026 Data] ➔ Query must scan entire file!
+                            </div>
+                        </div>
+
+                        <div class="border border-emerald-200 bg-emerald-50/50 rounded-lg p-3">
+                            <span class="text-xs font-bold text-emerald-700">Declarative Partitions (9 Quarterly Sub-Tables)</span>
+                            <div class="grid grid-cols-3 gap-2 mt-2 text-[10px] font-mono text-center">
+                                <div class="bg-slate-100 border text-slate-400 py-1.5 rounded opacity-60">2024-Q1 (Skipped)</div>
+                                <div class="bg-slate-100 border text-slate-400 py-1.5 rounded opacity-60">2024-Q2 (Skipped)</div>
+                                <div class="bg-slate-100 border text-slate-400 py-1.5 rounded opacity-60">2024-Q3 (Skipped)</div>
+                                <div class="bg-slate-100 border text-slate-400 py-1.5 rounded opacity-60">2024-Q4 (Skipped)</div>
+                                <div class="bg-emerald-500 text-white font-bold py-1.5 rounded shadow-sm border border-emerald-600">
+                                    🎯 2025-Q1 (READ)
+                                </div>
+                                <div class="bg-slate-100 border text-slate-400 py-1.5 rounded opacity-60">2025-Q2 (Skipped)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center text-xs text-slate-600">
+                        🔑 <strong>Takeaway:</strong> Partitioning enables horizontal data management. It keeps active working sets in RAM and eliminates slow <code class="font-mono text-slate-700">DELETE</code> operations.
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <span>Use <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">←</kbd> and <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">→</kbd> to navigate</span>
+                <span class="font-mono text-slate-600">Slide 10 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             SLIDE 11: Demo 10 — Write Scalability & WAL Overhead
+             ========================================== -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 text-xs font-mono font-bold uppercase">Demo #10</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Disks & Storage Engines</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(21)" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        📖 Concept: WAL & fsync ➔
+                    </button>
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        ⚡ 145x Faster (1,007 ms ➔ 6.9 ms)
+                    </span>
+                    <a href="/demo?scenario=batch_insert&autorun=true" target="_blank" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        Run Live ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    Write Scalability: Batching vs Autocommit
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    The physics of SSDs: Write-Ahead Log (WAL) <code class="font-mono text-rose-600 bg-rose-50 px-1 rounded">fsync</code> latency bottlenecks.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-rose-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🔴 The Problem: 500 Physical Disk Flushes</span>
+                        </div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            ACID Durability requires flushing the Write-Ahead Log to physical disk (<code class="font-mono bg-rose-100 px-1 rounded">fsync</code>) on every <code class="font-mono bg-rose-100 px-1 rounded">COMMIT</code>. 500 single-row inserts = <strong>500 disk syncs + 500 network roundtrips</strong>!
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="flex items-center space-x-2 text-amber-800 font-bold text-xs uppercase tracking-wide">
+                            <span>💡 Everyday Analogy: 500 Delivery Trips</span>
+                        </div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            A delivery driver who takes 1 single letter from the post office, drives to your house, delivers it, drives back to get letter #2, drives back... repeating 500 times.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between text-emerald-800 font-bold text-xs uppercase tracking-wide">
+                            <span>🟢 The Solution: 1 Batched Insert</span>
+                            <button onclick="goToSlide(21)" class="text-[10px] text-emerald-700 underline font-normal">fsync physics ➔</button>
+                        </div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            Send all 500 rows in 1 statement: <code class="font-mono bg-emerald-100 px-1 rounded">INSERT INTO ... VALUES (...), (...)</code>. PostgreSQL writes all 500 rows in <strong>1 transaction with 1 single WAL disk flush</strong> in <strong>6.9 ms</strong>!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-center">
+                    <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 text-center">
+                        Disk I/O Flush Comparison
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 items-center my-2">
+                        <div class="border border-rose-200 bg-rose-50/50 rounded-lg p-3 text-center">
+                            <span class="text-xs font-bold text-rose-700">500 Autocommit Inserts</span>
+                            <div class="flex items-center justify-between text-xs font-mono my-2 text-slate-700">
+                                <span class="bg-white border px-1.5 py-0.5 rounded">App</span>
+                                <span class="text-rose-600 font-bold">➔ Insert ➔</span>
+                                <span class="bg-white border px-1.5 py-0.5 rounded">Disk</span>
+                            </div>
+                            <div class="space-y-1 text-[10px] font-mono text-rose-800">
+                                <div>• 500 network roundtrips</div>
+                                <div>• 500 transaction locks</div>
+                                <div>• 500 physical WAL fsyncs</div>
+                            </div>
+                            <div class="text-[11px] font-semibold text-rose-700 mt-2 bg-rose-100 px-2 py-0.5 rounded">
+                                ⏱️ 1,007 ms (Disk wait queue)
+                            </div>
+                        </div>
+
+                        <div class="border border-emerald-200 bg-emerald-50/50 rounded-lg p-3 text-center">
+                            <span class="text-xs font-bold text-emerald-700">1 Batched Multi-Row Insert</span>
+                            <div class="flex items-center justify-between text-xs font-mono my-2 text-slate-700">
+                                <span class="bg-white border px-1.5 py-0.5 rounded">App</span>
+                                <span class="text-emerald-600 font-bold">➔ 1 Batch ➔</span>
+                                <span class="bg-white border px-1.5 py-0.5 rounded">Disk</span>
+                            </div>
+                            <div class="space-y-1 text-[10px] font-mono text-emerald-800">
+                                <div>• 1 network roundtrip</div>
+                                <div>• 1 transaction lock</div>
+                                <div>• 1 physical WAL fsync</div>
+                            </div>
+                            <div class="text-[11px] font-semibold text-emerald-700 mt-2 bg-emerald-100 px-2 py-0.5 rounded">
+                                ⚡ 6.9 ms (145x Higher Throughput)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center text-xs text-slate-600">
+                        🔑 <strong>Takeaway:</strong> Disks are fast at sequential throughput but slow at random fsync latency. To scale database write volume, always batch your writes or use COPY.
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <span>Use <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">←</kbd> and <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-slate-600">→</kbd> to navigate</span>
+                <span class="font-mono text-slate-600">Slide 11 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             SLIDE 12: Summary / The 5 Golden Rules
+             ========================================== -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 text-xs font-mono font-bold uppercase">Summary</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Cheat Sheet & Best Practices</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="toggleGlossary()" class="text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200 px-3 py-1 rounded-md shadow-sm transition">
+                        📖 View All 10 Concepts Glossary ➔
+                    </button>
+                    <a href="/demo" target="_blank" class="text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 px-3 py-1 rounded-md shadow-sm transition">
+                        Open Benchmark Dashboard ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-2 text-center">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    The 5 Golden Rules of Database Scaling
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    Core principles every software engineer must remember when building data-intensive applications.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-3 items-stretch flex-1 py-3">
+                <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="text-2xl mb-1">🎯</div>
+                        <div class="text-xs font-bold text-slate-800 uppercase tracking-wider">Rule #1</div>
+                        <div class="text-sm font-extrabold text-sky-700 mt-1">Never Scan What You Can Seek</div>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            B-Tree indexes transform <code class="font-mono text-[11px] bg-slate-100 px-1 rounded">O(N)</code> scans across gigabytes into instantaneous <code class="font-mono text-[11px] bg-slate-100 px-1 rounded">O(log N)</code> lookups.
+                        </p>
+                    </div>
+                    <div class="text-[10px] font-semibold text-sky-600 hover:underline cursor-pointer mt-2 pt-2 border-t border-slate-100" onclick="goToSlide(12)">
+                        📖 Concept: B-Tree Index ➔
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="text-2xl mb-1">🗂️</div>
+                        <div class="text-xs font-bold text-slate-800 uppercase tracking-wider">Rule #2</div>
+                        <div class="text-sm font-extrabold text-sky-700 mt-1">Index for Filtering AND Sorting</div>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Composite indexes on <code class="font-mono text-[11px] bg-slate-100 px-1 rounded">(filter_col, sort_col)</code> deliver rows pre-ordered on disk, eliminating CPU Quicksorts.
+                        </p>
+                    </div>
+                    <div class="text-[10px] font-semibold text-sky-600 hover:underline cursor-pointer mt-2 pt-2 border-t border-slate-100" onclick="goToSlide(13)">
+                        📖 Concept: Composite Index ➔
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="text-2xl mb-1">📍</div>
+                        <div class="text-xs font-bold text-slate-800 uppercase tracking-wider">Rule #3</div>
+                        <div class="text-sm font-extrabold text-sky-700 mt-1">Use Bookmarks, Not Offsets</div>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Replace deep <code class="font-mono text-[11px] bg-slate-100 px-1 rounded">OFFSET N</code> with Keyset/Cursor pagination (<code class="font-mono text-[11px] bg-slate-100 px-1 rounded">WHERE id > cursor</code>) for guaranteed sub-millisecond responses.
+                        </p>
+                    </div>
+                    <div class="text-[10px] font-semibold text-sky-600 hover:underline cursor-pointer mt-2 pt-2 border-t border-slate-100" onclick="goToSlide(14)">
+                        📖 Concept: Keyset Cursors ➔
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="text-2xl mb-1">📦</div>
+                        <div class="text-xs font-bold text-slate-800 uppercase tracking-wider">Rule #4</div>
+                        <div class="text-sm font-extrabold text-sky-700 mt-1">Push Joins to the Database</div>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Never query child records inside application loops. Let the database combine rows into nested JSON payloads in a single network roundtrip.
+                        </p>
+                    </div>
+                    <div class="text-[10px] font-semibold text-sky-600 hover:underline cursor-pointer mt-2 pt-2 border-t border-slate-100" onclick="goToSlide(15)">
+                        📖 Concept: N+1 Disaster ➔
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="text-2xl mb-1">🚚</div>
+                        <div class="text-xs font-bold text-slate-800 uppercase tracking-wider">Rule #5</div>
+                        <div class="text-sm font-extrabold text-sky-700 mt-1">Batch Your Writes & Partition</div>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Disks are bound by <code class="font-mono text-[11px] bg-slate-100 px-1 rounded">fsync</code> latency. Combine writes into multi-row batches, and partition giant tables to prune 90% of disk I/O.
+                        </p>
+                    </div>
+                    <div class="text-[10px] font-semibold text-sky-600 hover:underline cursor-pointer mt-2 pt-2 border-t border-slate-100" onclick="goToSlide(21)">
+                        📖 Concept: WAL & fsync ➔
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <a href="/demo" target="_blank" class="font-bold text-sky-600 hover:underline">⚡ Interactive Benchmark Dashboard</a>
+                    <span>•</span>
+                    <a href="/docs" target="_blank" class="font-bold text-sky-600 hover:underline">📖 Swagger API Docs</a>
+                    <span>•</span>
+                    <button onclick="goToSlide(12)" class="font-bold text-sky-600 hover:underline">Next: Visual Concept Slides ➔</button>
+                </div>
+                <div class="font-mono text-slate-600">Slide 12 of 22</div>
+            </div>
+        </section>
+
+
+        <!-- =========================================================================
+             SECTION 2: CONCEPTS & ARCHITECTURE VISUAL GLOSSARY (Slides 13 to 22)
+             ========================================================================= -->
+
+        <!-- SLIDE 13: Concept 1 — B-Tree Index -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-mono font-bold uppercase">Concept Explainer #1</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Physical Storage Structures</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(1)" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        ⚡ Jump to Demo #1 (Exact Match)
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    What is a B-Tree Index?
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    How high fan-out search trees find 1 record in 1,000,000 in only 3 page reads.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+                        <div class="text-xs font-bold text-indigo-800 uppercase tracking-wider">🌲 The "Balanced Tree" Concept</div>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            A B-Tree keeps data sorted and guarantees that every leaf node is at the <strong>exact same depth</strong> from the root. No query ever gets trapped down an unbalanced, slow branch.
+                        </p>
+                    </div>
+
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-sky-800 uppercase tracking-wider">⚡ The Power of High "Fan-Out"</div>
+                        <p class="text-xs text-sky-950 mt-1 leading-relaxed">
+                            Unlike binary trees which only split into 2 branches, a database B-Tree node is sized to a full <strong>8KB disk page</strong>. A single 8KB page holds <strong>300 to 500 keys and child pointers</strong>!
+                        </p>
+                        <div class="mt-2 text-[11px] font-mono font-semibold text-sky-800 bg-sky-100 p-1.5 rounded">
+                            Level 1 (Root): 1 page (400 keys)<br>
+                            Level 2 (Branch): 400 pages (160,000 keys)<br>
+                            Level 3 (Leaves): 160,000 pages (64,000,000 keys!)
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-amber-800 uppercase tracking-wider">💡 Real-World Metaphor: The Library Catalog</div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            Step 1: Check floor directory (Root). Step 2: Walk to aisle #4 (Branch). Step 3: Pull exact call number card (Leaf). 3 steps, whether the library has 1,000 books or 10,000,000 books!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visual Architecture Diagram Image -->
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col justify-between overflow-hidden">
+                    <div class="w-full flex items-center justify-between pb-2 border-b border-slate-100">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
+                            <span>🖼️ Visual Architecture Diagram</span>
+                        </span>
+                        <span class="text-[11px] font-mono text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded font-semibold">
+                            B-Tree Fan-out &amp; Leaf Seeking
+                        </span>
+                    </div>
+                    <div class="w-full flex-1 flex items-center justify-center p-2 bg-slate-50/60 rounded-xl overflow-hidden border border-slate-100 my-2">
+                        <img src="/static/images/btree_index.jpg" 
+                             alt="B-Tree Index Architecture Diagram" 
+                             class="max-h-[310px] w-auto max-w-full object-contain rounded-lg shadow-sm hover:scale-[1.01] transition-transform duration-200 cursor-zoom-in"
+                             onclick="window.open(this.src, '_blank')"
+                             title="Click to view full resolution" />
+                    </div>
+                    <div class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-xs text-slate-600">
+                        <span>⚡ <strong>Key Takeaway:</strong> 3 page reads (0.14 ms) to pinpoint any row out of 1,000,000.</span>
+                        <a href="/static/images/btree_index.jpg" target="_blank" class="font-mono text-[11px] text-sky-600 hover:text-sky-800 hover:underline flex-shrink-0 ml-2">Enlarge ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <button onclick="goToSlide(1)" class="text-sky-600 font-semibold hover:underline">← Back to Demo #1</button>
+                <span class="font-mono text-slate-600">Slide 13 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- SLIDE 14: Concept 2 — Composite Index -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-mono font-bold uppercase">Concept Explainer #2</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Multi-Column Optimization</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(2)" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        ⚡ Jump to Demo #2 (Filtering & Sorting)
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    What is a Composite Index?
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    How multi-column B-Trees store data pre-sorted on disk, eliminating CPU Quicksort algorithms.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+                        <div class="text-xs font-bold text-indigo-800 uppercase tracking-wider">🗂️ What is It?</div>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            A Composite Index indexes multiple columns together inside a single B-Tree, for example: <code class="font-mono text-indigo-800 bg-indigo-50 px-1 rounded">(customer_id, status, created_at DESC)</code>.
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-amber-800 uppercase tracking-wider">💡 Real-World Metaphor: The Telephone Book</div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            A telephone book is a composite index on <strong>(Last Name, First Name)</strong>.
+                            Searching for *"Smith, John"* is instant. Searching for all *"Smiths"* is instant.
+                            But searching for just *"John"* without knowing the last name is completely impossible without reading every page!
+                        </p>
+                    </div>
+
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-sky-800 uppercase tracking-wider">📏 The Golden Column Order Rule</div>
+                        <p class="text-xs text-sky-950 mt-1 leading-relaxed">
+                            Always place <strong>equality filter columns first</strong>, then <strong>range filter or sort columns second</strong>:
+                            <br><code class="font-mono text-[11px] text-sky-800 bg-sky-100 px-1 rounded">1. customer_id (equality: = 4529)</code>
+                            <br><code class="font-mono text-[11px] text-sky-800 bg-sky-100 px-1 rounded">2. status (equality: = 'COMPLETED')</code>
+                            <br><code class="font-mono text-[11px] text-sky-800 bg-sky-100 px-1 rounded">3. created_at DESC (sort: ORDER BY)</code>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visual Architecture Diagram Image -->
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col justify-between overflow-hidden">
+                    <div class="w-full flex items-center justify-between pb-2 border-b border-slate-100">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
+                            <span>🖼️ Visual Architecture Diagram</span>
+                        </span>
+                        <span class="text-[11px] font-mono text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded font-semibold">
+                            Multi-Column Pre-Sorting &amp; Leaf Layout
+                        </span>
+                    </div>
+                    <div class="w-full flex-1 flex items-center justify-center p-2 bg-slate-50/60 rounded-xl overflow-hidden border border-slate-100 my-2">
+                        <img src="/static/images/composite_index.jpg" 
+                             alt="Composite Index Diagram" 
+                             class="max-h-[310px] w-auto max-w-full object-contain rounded-lg shadow-sm hover:scale-[1.01] transition-transform duration-200 cursor-zoom-in"
+                             onclick="window.open(this.src, '_blank')"
+                             title="Click to view full resolution" />
+                    </div>
+                    <div class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-xs text-slate-600">
+                        <span>⚡ <strong>Key Takeaway:</strong> Zero CPU quicksort in RAM; rows pre-sorted chronologically on disk.</span>
+                        <a href="/static/images/composite_index.jpg" target="_blank" class="font-mono text-[11px] text-sky-600 hover:text-sky-800 hover:underline flex-shrink-0 ml-2">Enlarge ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <button onclick="goToSlide(2)" class="text-sky-600 font-semibold hover:underline">← Back to Demo #2</button>
+                <span class="font-mono text-slate-600">Slide 14 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- SLIDE 15: Concept 3 — Keyset Pagination -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-mono font-bold uppercase">Concept Explainer #3</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Scalable API Design</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(3)" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        ⚡ Jump to Demo #3 (Deep Pagination)
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    What is Keyset / Seek Pagination?
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    Why <code class="font-mono text-rose-600 bg-rose-50 px-1 rounded">OFFSET N</code> scales in O(N) linear waste, and how bookmark cursors guarantee O(1) constant time.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-rose-800 uppercase tracking-wider">❌ The Fatal Flaw of OFFSET N</div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            SQL engines have no physical pointer to "Page 25,000". To skip 500,000 rows, the query planner must sequentially read, count, and discard 500,000 rows from disk into memory.
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-amber-800 uppercase tracking-wider">💡 Real-World Metaphor: The Physical Book</div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            <strong>OFFSET</strong>: Opening chapter 50 by being forced to re-read chapters 1 through 49 from the beginning every time.<br>
+                            <strong>Keyset</strong>: Placing a physical bookmark ribbon on the exact page you left off.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-emerald-800 uppercase tracking-wider">🟢 How Keyset / Cursor Pagination Works</div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            Instead of an offset, the client passes the last seen ID: <code class="font-mono bg-emerald-100 px-1 rounded">WHERE id > 500000 ORDER BY id ASC LIMIT 20</code>.
+                            The database performs an instant B-Tree binary search seek directly to ID 500,001 and reads only 20 rows!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visual Architecture Diagram Image -->
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col justify-between overflow-hidden">
+                    <div class="w-full flex items-center justify-between pb-2 border-b border-slate-100">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
+                            <span>🖼️ Visual Architecture Diagram</span>
+                        </span>
+                        <span class="text-[11px] font-mono text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded font-semibold">
+                            OFFSET Penalty vs O(1) Seek Cursors
+                        </span>
+                    </div>
+                    <div class="w-full flex-1 flex items-center justify-center p-2 bg-slate-50/60 rounded-xl overflow-hidden border border-slate-100 my-2">
+                        <img src="/static/images/keyset_pagination.jpg" 
+                             alt="Keyset Pagination Diagram" 
+                             class="max-h-[310px] w-auto max-w-full object-contain rounded-lg shadow-sm hover:scale-[1.01] transition-transform duration-200 cursor-zoom-in"
+                             onclick="window.open(this.src, '_blank')"
+                             title="Click to view full resolution" />
+                    </div>
+                    <div class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-xs text-slate-600">
+                        <span>⚡ <strong>Key Takeaway:</strong> O(1) bookmark cursor: 0.08ms seek vs 209ms OFFSET page scanning.</span>
+                        <a href="/static/images/keyset_pagination.jpg" target="_blank" class="font-mono text-[11px] text-sky-600 hover:text-sky-800 hover:underline flex-shrink-0 ml-2">Enlarge ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <button onclick="goToSlide(3)" class="text-sky-600 font-semibold hover:underline">← Back to Demo #3</button>
+                <span class="font-mono text-slate-600">Slide 15 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- SLIDE 16: Concept 4 — The N+1 Query Problem -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-mono font-bold uppercase">Concept Explainer #4</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Application & Network Latency</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(4)" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        ⚡ Jump to Demo #4 (N+1 Disaster)
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    What is the N+1 Query Problem?
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    How Object-Relational Mappers (ORMs) multiply network latency and exhaust database connection pools.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+                        <div class="text-xs font-bold text-indigo-800 uppercase tracking-wider">🔍 The Anatomy of N+1</div>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            Occurs when application code fetches $N$ records in 1 initial query, and then executes 1 child query for <em>every single record</em> in a loop. Total queries: $1 + N$.
+                        </p>
+                    </div>
+
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-rose-800 uppercase tracking-wider">⚠️ Why It Breaks in Production</div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            On localhost, loop queries run over in-memory loopback sockets (< 0.1ms). But in production clouds (AWS, Azure), the application and database sit on separate servers with 1ms–2ms network latency. 100 queries = <strong>200ms of pure idle network waiting</strong>!
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-emerald-800 uppercase tracking-wider">🟢 The Fix: Relational JOIN & Aggregation</div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            Replace loops with a single SQL query using <code class="font-mono bg-emerald-100 px-1 rounded">JOIN</code> and <code class="font-mono bg-emerald-100 px-1 rounded">json_agg()</code>. The database joins and packages everything in memory, returning 1 payload in 1 roundtrip.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visual Architecture Diagram Image -->
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col justify-between overflow-hidden">
+                    <div class="w-full flex items-center justify-between pb-2 border-b border-slate-100">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
+                            <span>🖼️ Visual Architecture Diagram</span>
+                        </span>
+                        <span class="text-[11px] font-mono text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded font-semibold">
+                            101 Wire Latency Roundtrips vs 1 Relational JOIN
+                        </span>
+                    </div>
+                    <div class="w-full flex-1 flex items-center justify-center p-2 bg-slate-50/60 rounded-xl overflow-hidden border border-slate-100 my-2">
+                        <img src="/static/images/n_plus_one.svg?v=2" 
+                             alt="N+1 Query Problem Diagram" 
+                             class="max-h-[310px] w-auto max-w-full object-contain rounded-lg shadow-sm hover:scale-[1.01] transition-transform duration-200 cursor-zoom-in"
+                             onclick="window.open(this.src, '_blank')"
+                             title="Click to view full resolution" />
+                    </div>
+                    <div class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-xs text-slate-600">
+                        <span>⚡ <strong>Key Takeaway:</strong> 1 SQL JOIN in 2ms vs 101 roundtrips exhausting connection pools (202ms).</span>
+                        <a href="/static/images/n_plus_one.svg?v=2" target="_blank" class="font-mono text-[11px] text-sky-600 hover:text-sky-800 hover:underline flex-shrink-0 ml-2">Enlarge ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <button onclick="goToSlide(4)" class="text-sky-600 font-semibold hover:underline">← Back to Demo #4</button>
+                <span class="font-mono text-slate-600">Slide 16 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- SLIDE 17: Concept 5 — Foreign Key Indexes -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-mono font-bold uppercase">Concept Explainer #5</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Relational Schema Internals</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(5)" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        ⚡ Jump to Demo #5 (Unindexed FK)
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    Foreign Key Constraints vs Foreign Key Indexes
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    Why relational databases do NOT automatically index foreign keys, and the resulting table lock traps.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-rose-800 uppercase tracking-wider">⚠️ The Universal Developer Misconception</div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            Many engineers believe declaring <code class="font-mono bg-rose-100 px-1 rounded">FOREIGN KEY (customer_id) REFERENCES customers(id)</code> automatically indexes that column. <strong>It does NOT!</strong>
+                        </p>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+                        <div class="text-xs font-bold text-indigo-800 uppercase tracking-wider">❓ Why Doesn't PostgreSQL Auto-Index FKs?</div>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            <strong>Write amplification!</strong> Every index adds overhead to <code class="font-mono">INSERT</code>, <code class="font-mono">UPDATE</code>, and <code class="font-mono">DELETE</code>. If a table is rarely joined from the child side, automatic indexes waste disk space and slow down ingestion.
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-amber-800 uppercase tracking-wider">🔒 The Hidden Trap: Cascade Delete Table Locks</div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            When you delete or update a parent row in <code class="font-mono">customers</code>, PostgreSQL must verify whether child orders exist. Without an index on <code class="font-mono">orders.customer_id</code>, it must scan or lock the <strong>entire 1,000,000 row orders table</strong>, freezing all concurrent transactions!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visual Architecture Diagram Image -->
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col justify-between overflow-hidden">
+                    <div class="w-full flex items-center justify-between pb-2 border-b border-slate-100">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
+                            <span>🖼️ Visual Architecture Diagram</span>
+                        </span>
+                        <span class="text-[11px] font-mono text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded font-semibold">
+                            Sequential Scan vs Indexed Nested Loop
+                        </span>
+                    </div>
+                    <div class="w-full flex-1 flex items-center justify-center p-2 bg-slate-50/60 rounded-xl overflow-hidden border border-slate-100 my-2">
+                        <img src="/static/images/foreign_key.svg?v=2" 
+                             alt="Foreign Key Index Architecture Diagram" 
+                             class="max-h-[310px] w-auto max-w-full object-contain rounded-lg shadow-sm hover:scale-[1.01] transition-transform duration-200 cursor-zoom-in"
+                             onclick="window.open(this.src, '_blank')"
+                             title="Click to view full resolution" />
+                    </div>
+                    <div class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-xs text-slate-600">
+                        <span>⚡ <strong>Key Takeaway:</strong> Instant 0.2ms child lookup; prevents full table locks on parent deletes.</span>
+                        <a href="/static/images/foreign_key.svg?v=2" target="_blank" class="font-mono text-[11px] text-sky-600 hover:text-sky-800 hover:underline flex-shrink-0 ml-2">Enlarge ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <button onclick="goToSlide(5)" class="text-sky-600 font-semibold hover:underline">← Back to Demo #5</button>
+                <span class="font-mono text-slate-600">Slide 17 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- SLIDE 18: Concept 6 — Covering Indexes & Table Heap -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-mono font-bold uppercase">Concept Explainer #6</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Physical Storage Optimization</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(6)" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        ⚡ Jump to Demo #6 (Covering Index)
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    What is a Covering Index & Table Heap?
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    How the <code class="font-mono text-sky-600 bg-sky-50 px-1 rounded">INCLUDE</code> clause stores payload data inside index leaf pages to unlock Index-Only Scans.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+                        <div class="text-xs font-bold text-indigo-800 uppercase tracking-wider">📦 The Table "Heap" vs The Index</div>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            In PostgreSQL, a table's actual data rows live in an unordered storage area called the <strong>Table Heap</strong>. Standard indexes only store the indexed key plus a tuple pointer (<code class="font-mono">ctid</code>: block & offset) back to the heap.
+                        </p>
+                    </div>
+
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-rose-800 uppercase tracking-wider">🔴 What is a "Heap Fetch"?</div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            When a query needs columns not in the index (e.g. <code class="font-mono">SELECT status, total_cents</code>), the database must follow the pointer and jump to disk to read the heap page. 50,000 matches = <strong>50,000 random heap reads</strong>!
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-emerald-800 uppercase tracking-wider">🟢 The Power of INCLUDE</div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            <code class="font-mono bg-emerald-100 px-1 rounded">CREATE INDEX ... (order_date) INCLUDE (status, total_cents)</code>.
+                            Stores payload columns directly in leaf pages. The Table Heap is never touched: an <strong>Index-Only Scan</strong>!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visual Architecture Diagram Image -->
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col justify-between overflow-hidden">
+                    <div class="w-full flex items-center justify-between pb-2 border-b border-slate-100">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
+                            <span>🖼️ Visual Architecture Diagram</span>
+                        </span>
+                        <span class="text-[11px] font-mono text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded font-semibold">
+                            Random Heap Fetches vs Leaf INCLUDE Clause
+                        </span>
+                    </div>
+                    <div class="w-full flex-1 flex items-center justify-center p-2 bg-slate-50/60 rounded-xl overflow-hidden border border-slate-100 my-2">
+                        <img src="/static/images/covering_index.svg?v=2" 
+                             alt="Covering Index Architecture Diagram" 
+                             class="max-h-[310px] w-auto max-w-full object-contain rounded-lg shadow-sm hover:scale-[1.01] transition-transform duration-200 cursor-zoom-in"
+                             onclick="window.open(this.src, '_blank')"
+                             title="Click to view full resolution" />
+                    </div>
+                    <div class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-xs text-slate-600">
+                        <span>⚡ <strong>Key Takeaway:</strong> Index-Only Scan: 0 table heap disk blocks read (40x faster aggregation).</span>
+                        <a href="/static/images/covering_index.svg?v=2" target="_blank" class="font-mono text-[11px] text-sky-600 hover:text-sky-800 hover:underline flex-shrink-0 ml-2">Enlarge ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <button onclick="goToSlide(6)" class="text-sky-600 font-semibold hover:underline">← Back to Demo #6</button>
+                <span class="font-mono text-slate-600">Slide 18 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- SLIDE 19: Concept 7 — GIN Index (Generalized Inverted Index) -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-mono font-bold uppercase">Concept Explainer #7</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Document & Inverted Indexes</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(7)" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        ⚡ Jump to Demo #7 (JSONB GIN)
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    What is a GIN Index (Generalized Inverted Index)?
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    How inverted indexes decompose semi-structured JSON documents and arrays into fast lookup postings.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+                        <div class="text-xs font-bold text-indigo-800 uppercase tracking-wider">📑 The Limitation of B-Trees</div>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            B-Trees only index 1 scalar value per row (e.g. an integer or timestamp). But a JSON document or array contains <strong>dozens of internal keys, values, and nested elements</strong>.
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-amber-800 uppercase tracking-wider">💡 Real-World Metaphor: The Textbook Index</div>
+                        <p class="text-xs text-amber-950 mt-1 leading-relaxed">
+                            At the back of a textbook, an index lists terms and the pages where they appear:
+                            *"Database"* ➔ pages 12, 45, 90; *"Index"* ➔ pages 45, 88.
+                            GIN does the exact same thing for JSON keys and values!
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-emerald-800 uppercase tracking-wider">🟢 Containment (@>) and Bitmap Intersections</div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            When querying <code class="font-mono bg-emerald-100 px-1 rounded">WHERE payload @> '{"speed": "priority", "pay": "crypto"}'</code>, GIN looks up both tokens in the inverted dictionary and intersects their ID lists in RAM in <strong>0.33 ms</strong>!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visual Architecture Diagram Image -->
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col justify-between overflow-hidden">
+                    <div class="w-full flex items-center justify-between pb-2 border-b border-slate-100">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
+                            <span>🖼️ Visual Architecture Diagram</span>
+                        </span>
+                        <span class="text-[11px] font-mono text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded font-semibold">
+                            Document Token Shredding &amp; Bitmap Intersection
+                        </span>
+                    </div>
+                    <div class="w-full flex-1 flex items-center justify-center p-2 bg-slate-50/60 rounded-xl overflow-hidden border border-slate-100 my-2">
+                        <img src="/static/images/gin_index.svg?v=2" 
+                             alt="GIN Inverted Index Architecture Diagram" 
+                             class="max-h-[310px] w-auto max-w-full object-contain rounded-lg shadow-sm hover:scale-[1.01] transition-transform duration-200 cursor-zoom-in"
+                             onclick="window.open(this.src, '_blank')"
+                             title="Click to view full resolution" />
+                    </div>
+                    <div class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-xs text-slate-600">
+                        <span>⚡ <strong>Key Takeaway:</strong> 0.33ms set intersection in RAM instead of decompressing 1M JSON blobs.</span>
+                        <a href="/static/images/gin_index.svg?v=2" target="_blank" class="font-mono text-[11px] text-sky-600 hover:text-sky-800 hover:underline flex-shrink-0 ml-2">Enlarge ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <button onclick="goToSlide(7)" class="text-sky-600 font-semibold hover:underline">← Back to Demo #7</button>
+                <span class="font-mono text-slate-600">Slide 19 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- SLIDE 20: Concept 8 — Trigram Index (pg_trgm) -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-mono font-bold uppercase">Concept Explainer #8</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Text & Fuzzy Search</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(8)" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        ⚡ Jump to Demo #8 (Fuzzy Search)
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    What is a Trigram Index (`pg_trgm`)?
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    How 3-character sliding windows enable sub-millisecond substring searching for <code class="font-mono text-sky-600 bg-sky-50 px-1 rounded">LIKE '%pattern%'</code>.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-rose-800 uppercase tracking-wider">🔴 Why B-Trees Fail on Substrings</div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            B-Trees only sort from left-to-right (prefix matching <code class="font-mono bg-rose-100 px-1 rounded">term%</code>). A leading wildcard (<code class="font-mono bg-rose-100 px-1 rounded">%term%</code>) means the match can start anywhere, forcing a full sequential scan of all text reviews.
+                        </p>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+                        <div class="text-xs font-bold text-indigo-800 uppercase tracking-wider">🔍 What is a Trigram?</div>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            A trigram is a group of <strong>3 consecutive characters</strong> extracted from a string. By prepending spaces, words are converted into overlapping 3-letter puzzle pieces.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-emerald-800 uppercase tracking-wider">🟢 Combining Trigrams with GIN</div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            PostgreSQL indexes every trigram using GIN (<code class="font-mono bg-emerald-100 px-1 rounded">gin_trgm_ops</code>). When you search for <code class="font-mono bg-emerald-100 px-1 rounded">%thermal%</code>, Postgres extracts the trigrams of "thermal" and looks them up in the GIN index in <strong>1.04 ms</strong>!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visual Architecture Diagram Image -->
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col justify-between overflow-hidden">
+                    <div class="w-full flex items-center justify-between pb-2 border-b border-slate-100">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
+                            <span>🖼️ Visual Architecture Diagram</span>
+                        </span>
+                        <span class="text-[11px] font-mono text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded font-semibold">
+                            3-Character Sliding Windows &amp; Fuzzy Match
+                        </span>
+                    </div>
+                    <div class="w-full flex-1 flex items-center justify-center p-2 bg-slate-50/60 rounded-xl overflow-hidden border border-slate-100 my-2">
+                        <img src="/static/images/trigram_index.svg?v=2" 
+                             alt="Trigram Index pg_trgm Architecture Diagram" 
+                             class="max-h-[310px] w-auto max-w-full object-contain rounded-lg shadow-sm hover:scale-[1.01] transition-transform duration-200 cursor-zoom-in"
+                             onclick="window.open(this.src, '_blank')"
+                             title="Click to view full resolution" />
+                    </div>
+                    <div class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-xs text-slate-600">
+                        <span>⚡ <strong>Key Takeaway:</strong> 1.04ms substring &amp; typo-tolerant match; overcomes B-Tree '%pattern%' failure.</span>
+                        <a href="/static/images/trigram_index.svg?v=2" target="_blank" class="font-mono text-[11px] text-sky-600 hover:text-sky-800 hover:underline flex-shrink-0 ml-2">Enlarge ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <button onclick="goToSlide(8)" class="text-sky-600 font-semibold hover:underline">← Back to Demo #8</button>
+                <span class="font-mono text-slate-600">Slide 20 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- SLIDE 21: Concept 9 — Declarative Partitioning & Pruning -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-mono font-bold uppercase">Concept Explainer #9</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Horizontal Database Scaling</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(9)" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        ⚡ Jump to Demo #9 (Partition Pruning)
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    What is Declarative Partitioning & Pruning?
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    Dividing massive tables into physical sub-tables so query engines can prune 90% of data from execution.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+                        <div class="text-xs font-bold text-indigo-800 uppercase tracking-wider">🗄️ How Partitioning Works</div>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            One large logical table is split into multiple physical child tables on disk by date range (<code class="font-mono bg-slate-100 px-1 rounded">PARTITION BY RANGE</code>). Applications write to and query the parent table normally.
+                        </p>
+                    </div>
+
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-sky-800 uppercase tracking-wider">🎯 What is Partition Pruning?</div>
+                        <p class="text-xs text-sky-950 mt-1 leading-relaxed">
+                            When a query filters by the partition key (<code class="font-mono bg-sky-100 px-1 rounded">WHERE order_date BETWEEN ...</code>), the query planner checks partition boundaries and <strong>completely ignores irrelevant sub-tables</strong>.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-emerald-800 uppercase tracking-wider">⚡ Instant 1ms Data Purges</div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            Instead of running a slow <code class="font-mono bg-emerald-100 px-1 rounded">DELETE</code> that locks rows and creates gigabytes of WAL bloat, you drop old partitions: <code class="font-mono bg-emerald-100 px-1 rounded">DROP TABLE orders_2024_q1</code> in <strong>1 millisecond</strong>!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visual Architecture Diagram Image -->
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col justify-between overflow-hidden">
+                    <div class="w-full flex items-center justify-between pb-2 border-b border-slate-100">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
+                            <span>🖼️ Visual Architecture Diagram</span>
+                        </span>
+                        <span class="text-[11px] font-mono text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded font-semibold">
+                            Physical File Partitioning &amp; Optimizer Pruning
+                        </span>
+                    </div>
+                    <div class="w-full flex-1 flex items-center justify-center p-2 bg-slate-50/60 rounded-xl overflow-hidden border border-slate-100 my-2">
+                        <img src="/static/images/partition_pruning.svg?v=2" 
+                             alt="Declarative Partition Pruning Architecture Diagram" 
+                             class="max-h-[310px] w-auto max-w-full object-contain rounded-lg shadow-sm hover:scale-[1.01] transition-transform duration-200 cursor-zoom-in"
+                             onclick="window.open(this.src, '_blank')"
+                             title="Click to view full resolution" />
+                    </div>
+                    <div class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-xs text-slate-600">
+                        <span>⚡ <strong>Key Takeaway:</strong> 8 of 9 physical files skipped (89% I/O eliminated); instant 1ms DROP TABLE purges.</span>
+                        <a href="/static/images/partition_pruning.svg?v=2" target="_blank" class="font-mono text-[11px] text-sky-600 hover:text-sky-800 hover:underline flex-shrink-0 ml-2">Enlarge ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <button onclick="goToSlide(9)" class="text-sky-600 font-semibold hover:underline">← Back to Demo #9</button>
+                <span class="font-mono text-slate-600">Slide 21 of 22</span>
+            </div>
+        </section>
+
+
+        <!-- SLIDE 22: Concept 10 — Write-Ahead Log (WAL) & fsync -->
+        <section class="slide flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-mono font-bold uppercase">Concept Explainer #10</span>
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Storage Engines & Hardware Physics</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="goToSlide(10)" class="text-xs font-semibold text-slate-700 hover:text-sky-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition">
+                        ⚡ Jump to Demo #10 (Write Batching)
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">
+                    What is the Write-Ahead Log (WAL) & fsync?
+                </h2>
+                <p class="text-sm text-slate-600 mt-0.5">
+                    How ACID durability requires synchronous disk flushes and why batching bypasses storage physics limits.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch flex-1 py-3">
+                <div class="md:col-span-5 flex flex-col justify-between space-y-2.5">
+                    <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+                        <div class="text-xs font-bold text-indigo-800 uppercase tracking-wider">📝 The Write-Ahead Log (WAL)</div>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            Modifying random 8KB data blocks on disk on every insert would be impossibly slow. Instead, PostgreSQL modifies pages in RAM buffer cache and appends a tiny record to an <strong>append-only Write-Ahead Log</strong> file on disk.
+                        </p>
+                    </div>
+
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-rose-800 uppercase tracking-wider">💾 What is `fsync()`?</div>
+                        <p class="text-xs text-rose-950 mt-1 leading-relaxed">
+                            Operating systems buffer file writes in RAM. To guarantee ACID Durability against power failure, PostgreSQL calls <code class="font-mono bg-rose-100 px-1 rounded">fsync()</code> on every COMMIT, forcing the disk controller to flush RAM cache to persistent flash memory.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-emerald-800 uppercase tracking-wider">🟢 The Math of Batching</div>
+                        <p class="text-xs text-emerald-950 mt-1 leading-relaxed">
+                            Even on ultra-fast NVMe SSDs, an <code class="font-mono">fsync</code> takes 1ms–2ms.<br>
+                            <strong>500 Autocommits</strong>: 500 $\times$ 2ms = 1,000+ ms.<br>
+                            <strong>1 Batch Insert</strong>: 500 rows committed in 1 transaction = <strong>1 single fsync (6.9 ms)</strong>!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visual Architecture Diagram Image -->
+                <div class="md:col-span-7 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col justify-between overflow-hidden">
+                    <div class="w-full flex items-center justify-between pb-2 border-b border-slate-100">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
+                            <span>🖼️ Visual Architecture Diagram</span>
+                        </span>
+                        <span class="text-[11px] font-mono text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded font-semibold">
+                            Physical Flash Barrier &amp; Batch Amortization
+                        </span>
+                    </div>
+                    <div class="w-full flex-1 flex items-center justify-center p-2 bg-slate-50/60 rounded-xl overflow-hidden border border-slate-100 my-2">
+                        <img src="/static/images/wal_fsync.svg?v=2" 
+                             alt="Write-Ahead Log WAL fsync Architecture Diagram" 
+                             class="max-h-[310px] w-auto max-w-full object-contain rounded-lg shadow-sm hover:scale-[1.01] transition-transform duration-200 cursor-zoom-in"
+                             onclick="window.open(this.src, '_blank')"
+                             title="Click to view full resolution" />
+                    </div>
+                    <div class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-xs text-slate-600">
+                        <span>⚡ <strong>Key Takeaway:</strong> 1 batch transaction = 1 single fsync() (6.9ms) vs 500 disk stalls (1,050ms).</span>
+                        <a href="/static/images/wal_fsync.svg?v=2" target="_blank" class="font-mono text-[11px] text-sky-600 hover:text-sky-800 hover:underline flex-shrink-0 ml-2">Enlarge ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-200">
+                <button onclick="goToSlide(10)" class="text-sky-600 font-semibold hover:underline">← Back to Demo #10</button>
+                <span class="font-mono text-slate-600">Slide 22 of 22</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <footer class="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between px-6 py-2 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-sm">
+        <div class="flex items-center space-x-2">
+            <button onclick="prevSlide()" class="px-2.5 py-1 text-xs font-semibold rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+                ← Previous
+            </button>
+            <button onclick="nextSlide()" class="px-3 py-1 text-xs font-semibold rounded bg-sky-600 hover:bg-sky-700 text-white transition">
+                Next →
+            </button>
+        </div>
+
+        <!-- Progress Bar Indicator -->
+        <div class="flex-1 max-w-xs mx-4">
+            <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                <div id="progressBar" class="bg-sky-600 h-full transition-all duration-300" style="width: 4.5%;"></div>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-3 text-xs text-slate-500 font-mono">
+            <span id="footerCounter">Slide 1 / 22</span>
+        </div>
+    </footer>
+
+    <!-- Presentation JavaScript Controller -->
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        let currentSlide = 0;
+        let isOverview = false;
+
+        function updateSlide() {
+            slides.forEach((slide, idx) => {
+                if (idx === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            // Update counters
+            const currentStr = `${currentSlide + 1} / ${slides.length}`;
+            const headerCounter = document.getElementById('slideCounter');
+            const footerCounter = document.getElementById('footerCounter');
+            const progressBar = document.getElementById('progressBar');
+            const typeBadge = document.getElementById('slideTypeBadge');
+
+            if (headerCounter) headerCounter.innerText = currentStr;
+            if (footerCounter) footerCounter.innerText = `Slide ${currentStr}`;
+            if (progressBar) {
+                const pct = ((currentSlide + 1) / slides.length) * 100;
+                progressBar.style.width = `${pct}%`;
+            }
+
+            // Update badge depending on demo vs concept
+            if (typeBadge) {
+                if (currentSlide === 0) {
+                    typeBadge.innerText = '10 Live Demos • 4M Rows';
+                    typeBadge.className = 'hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium border border-slate-200';
+                } else if (currentSlide <= 10) {
+                    typeBadge.innerText = `⚡ Demo Benchmark #${currentSlide}`;
+                    typeBadge.className = 'hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium border border-emerald-200';
+                } else if (currentSlide === 11) {
+                    typeBadge.innerText = 'Summary & Cheat Sheet';
+                    typeBadge.className = 'hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium border border-slate-200';
+                } else {
+                    typeBadge.innerText = `📖 Concept Explainer #${currentSlide - 11}`;
+                    typeBadge.className = 'hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium border border-indigo-200';
+                }
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(idx) {
+            if (idx >= 0 && idx < slides.length) {
+                currentSlide = idx;
+                if (isOverview) toggleOverview();
+                updateSlide();
+            }
+        }
+
+        function goToSlideAndClose(idx) {
+            goToSlide(idx);
+            toggleGlossary(false);
+        }
+
+        function toggleGlossary(forceState) {
+            const sidebar = document.getElementById('glossarySidebar');
+            const backdrop = document.getElementById('glossaryBackdrop');
+            const isOpen = !sidebar.classList.contains('translate-x-full');
+            const shouldOpen = forceState !== undefined ? forceState : !isOpen;
+
+            if (shouldOpen) {
+                sidebar.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+        }
+
+        function toggleOverview() {
+            isOverview = !isOverview;
+            const deck = document.getElementById('slideDeck');
+            if (isOverview) {
+                deck.classList.add('grid-overview', 'grid', 'grid-cols-3', 'gap-4', 'p-6', 'overflow-y-auto');
+                slides.forEach((s, idx) => {
+                    s.onclick = () => {
+                        currentSlide = idx;
+                        toggleOverview();
+                    };
+                });
+            } else {
+                deck.classList.remove('grid-overview', 'grid', 'grid-cols-3', 'gap-4', 'p-6', 'overflow-y-auto');
+                slides.forEach(s => s.onclick = null);
+                updateSlide();
+            }
+        }
+
+        // Keyboard navigation
+        window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+            switch(e.key) {
+                case 'ArrowRight':
+                case 'PageDown':
+                case ' ':
+                    e.preventDefault();
+                    nextSlide();
+                    break;
+                case 'ArrowLeft':
+                case 'PageUp':
+                    e.preventDefault();
+                    prevSlide();
+                    break;
+                case 'Home':
+                    e.preventDefault();
+                    currentSlide = 0;
+                    updateSlide();
+                    break;
+                case 'End':
+                    e.preventDefault();
+                    currentSlide = slides.length - 1;
+                    updateSlide();
+                    break;
+                case 'g':
+                case 'G':
+                    e.preventDefault();
+                    toggleGlossary();
+                    break;
+                case 'f':
+                case 'F':
+                    e.preventDefault();
+                    toggleFullscreen();
+                    break;
+                case 'o':
+                case 'O':
+                    e.preventDefault();
+                    toggleOverview();
+                    break;
+                case 'd':
+                case 'D':
+                    window.open('/demo', '_blank');
+                    break;
+                case 'Escape':
+                    const sidebar = document.getElementById('glossarySidebar');
+                    if (!sidebar.classList.contains('translate-x-full')) {
+                        toggleGlossary(false);
+                        return;
+                    }
+                    if (isOverview) toggleOverview();
+                    break;
+            }
+        });
+
+        // Initialize first slide
+        updateSlide();
+    </script>
+</body>
+</html>

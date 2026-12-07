@@ -1,0 +1,24 @@
+meta {
+  name: 08. Fuzzy Search - SLOW (LIKE wildcard '%term%')
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/api/queries/fuzzy-search/slow
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Query Execution Time & Scan Type", function() {
+    const data = res.getBody();
+    console.log("⏱️ Execution Time (ms):", data.execution_time_ms);
+    console.log("🔍 Scan Type:", data.scan_types.join(", "));
+    console.log("💡 Takeaway: Leading wildcards defeat B-Trees, forcing a full 300,000 row text scan!");
+  });
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Database Stats & Cache Hit Ratio
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/stats
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Database metrics logged", function() {
+    const data = res.getBody();
+    expect(data.row_counts.orders).to.be.at.least(1000000);
+    console.log("📊 Database Disk Size:", data.database_size);
+    console.log("📊 Total Records Seeded:", data.row_counts.total_records.toLocaleString());
+    console.log("📊 Buffer Cache Hit Ratio:", data.buffer_cache_hit_ratio_pct + "%");
+  });
+}

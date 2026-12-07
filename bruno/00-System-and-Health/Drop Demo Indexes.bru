@@ -1,0 +1,20 @@
+meta {
+  name: Drop Demo Indexes
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/indexes/drop
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody();
+    expect(data.status).to.equal("success");
+    console.log("Indexes Dropped:", data.indexes_dropped);
+  });
+}

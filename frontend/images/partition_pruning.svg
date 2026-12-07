@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f8fafc"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="450" fill="url(#bgGrad)"/>
+  
+  <!-- Header Title -->
+  <text x="400" y="34" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="800" fill="#0f172a">
+    DECLARATIVE PARTITIONING &amp; QUERY PRUNING
+  </text>
+  <text x="400" y="54" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#64748b">
+    Dividing a massive table into physical sub-tables so query engines ignore 90% of disk files
+  </text>
+
+  <!-- ================= TOP: LOGICAL QUERY ================= -->
+  <g transform="translate(30, 72)">
+    <rect width="740" height="65" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+    
+    <text x="20" y="22" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#475569">
+      LOGICAL TABLE: orders (10,000,000 ROWS TOTAL)
+    </text>
+    <rect x="20" y="28" width="480" height="26" rx="4" fill="#0f172a"/>
+    <text x="30" y="45" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#38bdf8">
+      SELECT SUM(total) FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-03-31';
+    </text>
+
+    <!-- Query Planner Decision -->
+    <g transform="translate(520, 20)">
+      <rect width="200" height="34" rx="6" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1"/>
+      <text x="100" y="16" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#6d28d9">
+        OPTIMIZER EVALUATION
+      </text>
+      <text x="100" y="28" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#4c1d95">
+        Prune non-matching check constraints
+      </text>
+    </g>
+  </g>
+
+  <!-- ================= MIDDLE: PHYSICAL SUB-TABLE PARTITIONS ================= -->
+  <g transform="translate(30, 150)">
+    <rect width="740" height="175" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+    
+    <text x="20" y="22" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#334155">
+      PHYSICAL DISK PARTITION FILES (RANGE BY QUARTER):
+    </text>
+
+    <!-- Grid of partitions -->
+    <g transform="translate(20, 35)">
+      <!-- 2024 Q1 (Pruned) -->
+      <g transform="translate(0, 0)">
+        <rect width="130" height="52" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="65" y="18" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#991b1b">orders_2024_q1</text>
+        <text x="65" y="32" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#7f1d1d">Jan-Mar 2024</text>
+        <rect x="25" y="36" width="80" height="12" rx="3" fill="#ef4444"/>
+        <text x="65" y="45" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" font-weight="700" fill="#ffffff">🚫 PRUNED (0 I/O)</text>
+      </g>
+
+      <!-- 2024 Q2 (Pruned) -->
+      <g transform="translate(142, 0)">
+        <rect width="130" height="52" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="65" y="18" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#991b1b">orders_2024_q2</text>
+        <text x="65" y="32" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#7f1d1d">Apr-Jun 2024</text>
+        <rect x="25" y="36" width="80" height="12" rx="3" fill="#ef4444"/>
+        <text x="65" y="45" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" font-weight="700" fill="#ffffff">🚫 PRUNED (0 I/O)</text>
+      </g>
+
+      <!-- 2024 Q3 (Pruned) -->
+      <g transform="translate(284, 0)">
+        <rect width="130" height="52" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="65" y="18" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#991b1b">orders_2024_q3</text>
+        <text x="65" y="32" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#7f1d1d">Jul-Sep 2024</text>
+        <rect x="25" y="36" width="80" height="12" rx="3" fill="#ef4444"/>
+        <text x="65" y="45" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" font-weight="700" fill="#ffffff">🚫 PRUNED (0 I/O)</text>
+      </g>
+
+      <!-- 2024 Q4 (Pruned) -->
+      <g transform="translate(426, 0)">
+        <rect width="130" height="52" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="65" y="18" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#991b1b">orders_2024_q4</text>
+        <text x="65" y="32" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#7f1d1d">Oct-Dec 2024</text>
+        <rect x="25" y="36" width="80" height="12" rx="3" fill="#ef4444"/>
+        <text x="65" y="45" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" font-weight="700" fill="#ffffff">🚫 PRUNED (0 I/O)</text>
+      </g>
+
+      <!-- 2025 Q1 (TARGET MATCH - SCANNED!) -->
+      <g transform="translate(568, 0)">
+        <rect width="132" height="114" rx="8" fill="#dcfce7" stroke="#10b981" stroke-width="2.5" filter="url(#shadow)"/>
+        <text x="66" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="#065f46">orders_2025_q1</text>
+        <text x="66" y="36" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#047857">Jan-Mar 2025 🎯</text>
+        <line x1="15" y1="44" x2="117" y2="44" stroke="#86efac" stroke-width="1"/>
+        <text x="66" y="60" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#065f46">Only 200,000 rows</text>
+        <text x="66" y="74" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#065f46">Single physical file</text>
+        <rect x="15" y="82" width="102" height="20" rx="4" fill="#059669"/>
+        <text x="66" y="96" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" font-weight="800" fill="#ffffff">✅ SCANNED (FAST)</text>
+      </g>
+
+      <!-- Second Row of Pruned partitions -->
+      <g transform="translate(0, 62)">
+        <rect width="130" height="52" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="65" y="18" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#991b1b">orders_2025_q2</text>
+        <text x="65" y="32" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#7f1d1d">Apr-Jun 2025</text>
+        <rect x="25" y="36" width="80" height="12" rx="3" fill="#ef4444"/>
+        <text x="65" y="45" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" font-weight="700" fill="#ffffff">🚫 PRUNED (0 I/O)</text>
+      </g>
+
+      <g transform="translate(142, 62)">
+        <rect width="130" height="52" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="65" y="18" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#991b1b">orders_2025_q3</text>
+        <text x="65" y="32" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#7f1d1d">Jul-Sep 2025</text>
+        <rect x="25" y="36" width="80" height="12" rx="3" fill="#ef4444"/>
+        <text x="65" y="45" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" font-weight="700" fill="#ffffff">🚫 PRUNED (0 I/O)</text>
+      </g>
+
+      <g transform="translate(284, 62)">
+        <rect width="130" height="52" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="65" y="18" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#991b1b">orders_2025_q4</text>
+        <text x="65" y="32" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#7f1d1d">Oct-Dec 2025</text>
+        <rect x="25" y="36" width="80" height="12" rx="3" fill="#ef4444"/>
+        <text x="65" y="45" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" font-weight="700" fill="#ffffff">🚫 PRUNED (0 I/O)</text>
+      </g>
+
+      <g transform="translate(426, 62)">
+        <rect width="130" height="52" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="65" y="18" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#991b1b">orders_2026_q1</text>
+        <text x="65" y="32" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#7f1d1d">Jan-Mar 2026</text>
+        <rect x="25" y="36" width="80" height="12" rx="3" fill="#ef4444"/>
+        <text x="65" y="45" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" font-weight="700" fill="#ffffff">🚫 PRUNED (0 I/O)</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ================= BOTTOM: RESULTS & MAINTENANCE BENEFIT ================= -->
+  <g transform="translate(30, 335)">
+    <rect width="740" height="98" rx="10" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5" filter="url(#shadow)"/>
+    
+    <g transform="translate(25, 16)">
+      <text x="0" y="14" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#14532d">
+        ⚡ 8 out of 9 Physical Files Completely Skipped (89% I/O Saved!)
+      </text>
+      <text x="0" y="34" font-family="Inter, sans-serif" font-size="10" fill="#166534">
+        Non-partitioned table: Scans 10,000,000 rows across 500 MB disk blocks (450 ms).
+      </text>
+      <text x="0" y="50" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#15803d">
+        Partitioned table: Opens only 1 quarterly file (18 ms, 25x faster).
+      </text>
+      <text x="0" y="68" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#047857">
+        💡 Superpower: Purge 2-year-old data instantly via <tspan font-family="JetBrains Mono, monospace" font-weight="700" fill="#065f46">DROP TABLE orders_2024_q1</tspan> in 1 millisecond with zero vacuum bloat!
+      </text>
+    </g>
+
+    <g transform="translate(580, 24)">
+      <rect width="135" height="52" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+      <text x="67" y="20" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#047857">QUERY SPEED</text>
+      <text x="67" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="800" fill="#059669">18 ms ⚡</text>
+    </g>
+  </g>
+</svg>

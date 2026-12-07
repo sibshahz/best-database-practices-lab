@@ -1,0 +1,31 @@
+meta {
+  name: Check Table Sizes & Disk Usage
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/query/run
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "sql": "SELECT relname AS table_name, pg_size_pretty(pg_total_relation_size(relid)) AS total_size, pg_size_pretty(pg_relation_size(relid)) AS table_size, pg_size_pretty(pg_indexes_size(relid)) AS indexes_size FROM pg_catalog.pg_statio_user_tables ORDER BY pg_total_relation_size(relid) DESC LIMIT 10;",
+    "explain": false,
+    "sample_limit": 10
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Disk Space Breakdown", function() {
+    const data = res.getBody();
+    console.log("💾 Table Disk Allocation Breakdown:");
+    console.table(data.sample_rows);
+  });
+}

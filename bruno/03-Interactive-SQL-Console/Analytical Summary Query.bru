@@ -1,0 +1,31 @@
+meta {
+  name: Analytical Summary - Orders by Tier
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/query/run
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "sql": "SELECT c.tier, count(o.id) as total_orders, round(avg(o.total_cents)/100.0, 2) as avg_order_dollars FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.tier ORDER BY total_orders DESC;",
+    "explain": true,
+    "sample_limit": 10
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("Display Analytical Metrics", function() {
+    const data = res.getBody();
+    console.log("⏱️ Execution Time (ms):", data.execution_time_ms);
+    console.log("📊 Summary Rows:", JSON.stringify(data.sample_rows, null, 2));
+  });
+}

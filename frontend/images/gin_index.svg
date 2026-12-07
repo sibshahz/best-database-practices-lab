@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f8fafc"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="450" fill="url(#bgGrad)"/>
+  
+  <!-- Header Title -->
+  <text x="400" y="34" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="800" fill="#0f172a">
+    GIN: GENERALIZED INVERTED INDEX (JSONB &amp; ARRAYS)
+  </text>
+  <text x="400" y="54" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#64748b">
+    Decomposing semi-structured documents into token dictionaries for sub-millisecond set intersection
+  </text>
+
+  <!-- ================= TOP: DOCUMENT INGESTION & SHREDDING ================= -->
+  <g transform="translate(30, 72)">
+    <rect width="740" height="92" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+    
+    <text x="20" y="24" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#334155">
+      1. DOCUMENT INGESTION: JSONB PAYLOAD IN ROW #108
+    </text>
+
+    <!-- JSON code pill -->
+    <rect x="20" y="34" width="460" height="34" rx="6" fill="#1e293b"/>
+    <text x="32" y="56" font-family="JetBrains Mono, monospace" font-size="11" fill="#38bdf8">
+      {"shipping": "priority", "payment": "crypto", "tier": "vip"}
+    </text>
+
+    <!-- Shredding Arrow -->
+    <path d="M 495 51 L 545 51" stroke="#6366f1" stroke-width="2.5" fill="none"/>
+    <polygon points="545,46 555,51 545,56" fill="#6366f1"/>
+    <text x="522" y="42" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#6366f1">
+      GIN Shredder
+    </text>
+
+    <!-- Shredded tokens badge -->
+    <g transform="translate(565, 30)">
+      <rect width="155" height="42" rx="6" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1"/>
+      <text x="10" y="16" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#6d28d9">Atomic Key-Values:</text>
+      <text x="10" y="32" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#4c1d95">3 Distinct Postings</text>
+    </g>
+  </g>
+
+  <!-- ================= MIDDLE: INVERTED DICTIONARY (POSTINGS) ================= -->
+  <g transform="translate(30, 180)">
+    <rect width="450" height="150" rx="12" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5" filter="url(#shadow)"/>
+    
+    <rect x="15" y="12" width="220" height="22" rx="5" fill="#e0e7ff"/>
+    <text x="125" y="27" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3730a3">
+      2. GIN INVERTED DICTIONARY (B-Tree)
+    </text>
+
+    <g transform="translate(15, 42)">
+      <!-- Row 1 -->
+      <rect x="0" y="0" width="160" height="26" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="10" y="17" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#0f172a">"shipping": "priority"</text>
+      <path d="M 165 13 L 190 13" stroke="#6366f1" stroke-width="2" fill="none"/>
+      <polygon points="190,10 196,13 190,16" fill="#6366f1"/>
+      <rect x="200" y="0" width="220" height="26" rx="4" fill="#ede9fe" stroke="#ddd6fe" stroke-width="1"/>
+      <text x="210" y="17" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#5b21b6">Doc IDs: [42, <tspan fill="#e11d48">108</tspan>, 951, 1420]</text>
+
+      <!-- Row 2 -->
+      <rect x="0" y="32" width="160" height="26" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="10" y="49" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#0f172a">"payment": "crypto"</text>
+      <path d="M 165 45 L 190 45" stroke="#6366f1" stroke-width="2" fill="none"/>
+      <polygon points="190,42 196,45 190,48" fill="#6366f1"/>
+      <rect x="200" y="32" width="220" height="26" rx="4" fill="#ede9fe" stroke="#ddd6fe" stroke-width="1"/>
+      <text x="210" y="49" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#5b21b6">Doc IDs: [12, <tspan fill="#e11d48">108</tspan>, 334, 951]</text>
+
+      <!-- Row 3 -->
+      <rect x="0" y="64" width="160" height="26" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="10" y="81" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#0f172a">"tier": "vip"</text>
+      <path d="M 165 77 L 190 77" stroke="#6366f1" stroke-width="2" fill="none"/>
+      <polygon points="190,74 196,77 190,80" fill="#6366f1"/>
+      <rect x="200" y="64" width="220" height="26" rx="4" fill="#ede9fe" stroke="#ddd6fe" stroke-width="1"/>
+      <text x="210" y="81" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#5b21b6">Doc IDs: [7, <tspan fill="#e11d48">108</tspan>, 450, 812]</text>
+    </g>
+  </g>
+
+  <!-- ================= RIGHT: BITMAP SET INTERSECTION ================= -->
+  <g transform="translate(500, 180)">
+    <rect width="270" height="150" rx="12" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5" filter="url(#shadow)"/>
+    
+    <rect x="15" y="12" width="220" height="22" rx="5" fill="#d1fae5"/>
+    <text x="125" y="27" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#047857">
+      3. BITMAP SET INTERSECTION (RAM)
+    </text>
+
+    <text x="15" y="55" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#065f46">
+      Query: WHERE payload @&gt;
+    </text>
+    <rect x="15" y="62" width="240" height="22" rx="4" fill="#ffffff" stroke="#86efac" stroke-width="1"/>
+    <text x="22" y="77" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#047857">
+      '{"shipping":"priority", "payment":"crypto"}'
+    </text>
+
+    <text x="135" y="103" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#059669">
+      Posting 1 ∩ Posting 2 (Bitwise AND)
+    </text>
+
+    <rect x="15" y="112" width="240" height="26" rx="4" fill="#10b981"/>
+    <text x="135" y="129" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#ffffff">
+      ⚡ MATCH: Rows #108 &amp; #951
+    </text>
+  </g>
+
+  <!-- ================= BOTTOM: PERFORMANCE BENCHMARK ================= -->
+  <g transform="translate(30, 345)">
+    <rect width="740" height="85" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#shadow)"/>
+    
+    <g transform="translate(25, 20)">
+      <text x="0" y="15" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#0f172a">
+        ⚡ Benchmark: Filter 1,000,000 JSON Documents
+      </text>
+      <text x="0" y="34" font-family="Inter, sans-serif" font-size="10" fill="#64748b">
+        Without GIN: Seq Scan decompresses 1M JSON blobs one-by-one from disk (350 ms).
+      </text>
+      <text x="0" y="50" font-family="Inter, sans-serif" font-size="10" fill="#059669" font-weight="700">
+        With GIN Index: Looks up 2 inverted token postings &amp; intersects in RAM in 0.33 ms (1,000x faster)!
+      </text>
+    </g>
+
+    <g transform="translate(560, 16)">
+      <rect width="155" height="52" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+      <text x="77" y="24" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#047857">EXECUTION TIME</text>
+      <text x="77" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="800" fill="#059669">0.33 ms ⚡</text>
+    </g>
+  </g>
+</svg>
